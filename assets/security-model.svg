@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Workstation Local security model">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#080E1A"/>
+      <stop offset="0.55" stop-color="#0B1220"/>
+      <stop offset="1" stop-color="#0E1A30"/>
+    </linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.6" fill="#E2E8F0" opacity="0.06"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#dots)"/>
+
+  <text x="80" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="3" fill="#2DD4BF">SECURITY MODEL</text>
+  <text x="80" y="156" font-family="Segoe UI, Arial, sans-serif" font-size="56" font-weight="700" fill="#F8FAFC" letter-spacing="-1">Small surface. Clear boundaries.</text>
+  <text x="80" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#94A3B8">The link stays on your LAN, and the agent stays a standard user.</text>
+
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <!-- card 1 -->
+    <rect x="80" y="250" width="342" height="200" rx="18" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+    <g transform="translate(104 274)" fill="none" stroke="#5EEAD4" stroke-width="2.6" stroke-linecap="round">
+      <circle cx="8" cy="8" r="5"/>
+      <circle cx="32" cy="8" r="5"/>
+      <circle cx="20" cy="31" r="5"/>
+      <path d="M12 11l5 15M28 11l-5 15M13 8h14"/>
+    </g>
+    <text x="158" y="302" font-size="21" font-weight="700" fill="#F8FAFC">Local network only</text>
+    <text x="104" y="352" font-size="16" fill="#CBD5E1">TCP 22 is allowed from</text>
+    <text x="104" y="376" font-size="16" fill="#CBD5E1">LocalSubnet. The router is</text>
+    <text x="104" y="400" font-size="16" fill="#CBD5E1">never touched, and nothing</text>
+    <text x="104" y="424" font-size="16" fill="#CBD5E1">is exposed to the internet.</text>
+
+    <!-- card 2 -->
+    <rect x="446" y="250" width="342" height="200" rx="18" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+    <g transform="translate(470 274)" fill="none" stroke="#93C5FD" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="14" cy="14" r="9"/>
+      <path d="M21 21l11 11M28 28l4-4M32 32l4-4"/>
+    </g>
+    <text x="524" y="302" font-size="21" font-weight="700" fill="#F8FAFC">Key-only SSH</text>
+    <text x="470" y="352" font-size="16" fill="#CBD5E1">Each client makes its own</text>
+    <text x="470" y="376" font-size="16" fill="#CBD5E1">Ed25519 key. Password</text>
+    <text x="470" y="400" font-size="16" fill="#CBD5E1">login is disabled once the</text>
+    <text x="470" y="424" font-size="16" fill="#CBD5E1">link is tested.</text>
+
+    <!-- card 3 -->
+    <rect x="812" y="250" width="342" height="200" rx="18" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+    <g transform="translate(836 274)" fill="none" stroke="#C4B5FD" stroke-width="2.6" stroke-linecap="round">
+      <circle cx="20" cy="12" r="7"/>
+      <path d="M6 36c0-9 6-14 14-14s14 5 14 14"/>
+    </g>
+    <text x="890" y="302" font-size="21" font-weight="700" fill="#F8FAFC">Standard user</text>
+    <text x="836" y="352" font-size="16" fill="#CBD5E1">aiagent is not an</text>
+    <text x="836" y="376" font-size="16" fill="#CBD5E1">administrator. It cannot</text>
+    <text x="836" y="400" font-size="16" fill="#CBD5E1">change services, firewall,</text>
+    <text x="836" y="424" font-size="16" fill="#CBD5E1">or install software.</text>
+
+    <!-- card 4 -->
+    <rect x="1178" y="250" width="342" height="200" rx="18" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+    <g transform="translate(1202 274)" fill="none" stroke="#6EE7B7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 30h20a8 8 0 0 0 1-16 12 12 0 0 0-22 3 7 7 0 0 0 1 13z"/>
+      <path d="M6 6l32 32"/>
+    </g>
+    <text x="1256" y="302" font-size="21" font-weight="700" fill="#F8FAFC">No cloud relay</text>
+    <text x="1202" y="352" font-size="16" fill="#CBD5E1">No account, no broker,</text>
+    <text x="1202" y="376" font-size="16" fill="#CBD5E1">no port forwarding. The</text>
+    <text x="1202" y="400" font-size="16" fill="#CBD5E1">only path is your own</text>
+    <text x="1202" y="424" font-size="16" fill="#CBD5E1">local network.</text>
+  </g>
+
+  <!-- trust boundary -->
+  <text x="80" y="510" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#F8FAFC">Trust boundary</text>
+
+  <!-- client -->
+  <rect x="120" y="540" width="360" height="220" rx="18" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+  <g transform="translate(152 570)">
+    <rect width="64" height="44" rx="6" fill="none" stroke="#2DD4BF" stroke-width="3"/>
+    <path d="M32 44v8M20 52h24" stroke="#2DD4BF" stroke-width="3" stroke-linecap="round"/>
+    <path d="M13 14l9 8-9 8M31 30h11" stroke="#5EEAD4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="236" y="596" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#F8FAFC">Client PC</text>
+  <text x="236" y="622" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#94A3B8">holds the private key</text>
+  <text x="152" y="680" font-family="Consolas, Cascadia Mono, monospace" font-size="15" fill="#CBD5E1">.ssh\workstation_local_agent</text>
+  <text x="152" y="712" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#64748B">The key never leaves this PC.</text>
+
+  <!-- host -->
+  <rect x="1120" y="540" width="360" height="220" rx="18" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+  <g transform="translate(1152 570)">
+    <rect width="64" height="44" rx="6" fill="none" stroke="#60A5FA" stroke-width="3"/>
+    <path d="M32 44v8M20 52h24" stroke="#60A5FA" stroke-width="3" stroke-linecap="round"/>
+    <path d="M13 14l9 8-9 8M31 30h11" stroke="#93C5FD" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="1236" y="596" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#F8FAFC">Host PC</text>
+  <text x="1236" y="622" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#94A3B8">runs aiagent</text>
+  <text x="1152" y="680" font-family="Consolas, Cascadia Mono, monospace" font-size="15" fill="#CBD5E1">C:\Users\aiagent\workspace</text>
+  <text x="1152" y="712" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#64748B">Standard user, no admin rights.</text>
+
+  <!-- firewall gate -->
+  <rect x="540" y="560" width="520" height="180" rx="24" fill="#0B2A28" fill-opacity="0.28" stroke="#2DD4BF" stroke-width="2" stroke-dasharray="8 7"/>
+  <text x="800" y="592" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#5EEAD4">LocalSubnet firewall</text>
+
+  <path d="M480 650h60" stroke="#2DD4BF" stroke-width="5" stroke-linecap="round"/>
+  <path d="M540 650l-14-8v16z" fill="#2DD4BF"/>
+  <path d="M1040 650h60" stroke="#60A5FA" stroke-width="5" stroke-linecap="round"/>
+  <path d="M1100 650l-14-8v16z" fill="#60A5FA"/>
+
+  <g>
+    <path d="M800 610l34 12v24c0 22-14 34-34 42-20-8-34-20-34-42v-24z" fill="#0F172A" stroke="#F8FAFC" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="800" cy="642" r="7" fill="#5EEAD4"/>
+    <path d="M800 649v12" stroke="#5EEAD4" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <text x="800" y="718" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#94A3B8">TCP 22 · key-only</text>
+
+  <text x="570" y="650" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#64748B">SSH</text>
+  <text x="1010" y="650" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#64748B">SSH</text>
+
+  <!-- bottom notes -->
+  <text x="80" y="814" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#CBD5E1"><tspan font-weight="700" fill="#6EE7B7">Protects against</tspan>  internet exposure · password guessing · accidental admin use</text>
+  <text x="80" y="842" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#CBD5E1"><tspan font-weight="700" fill="#FCA5A5">Does not protect against</tspan>  a compromised LAN · a stolen client key · physical access</text>
+
+  <rect x="80" y="862" width="1440" height="1" fill="#1E293B"/>
+  <text x="80" y="886" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#64748B">Workstation Local · MIT licensed · review docs/security.md before exposing any machine</text>
+</svg>

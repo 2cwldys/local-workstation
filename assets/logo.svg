@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Workstation Local logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1220"/>
+      <stop offset="1" stop-color="#101B31"/>
+    </linearGradient>
+    <linearGradient id="teal" gradientUnits="userSpaceOnUse" x1="70" y1="160" x2="230" y2="300">
+      <stop offset="0" stop-color="#5EEAD4"/>
+      <stop offset="1" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="286" y1="160" x2="446" y2="300">
+      <stop offset="0" stop-color="#93C5FD"/>
+      <stop offset="1" stop-color="#60A5FA"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+
+  <!-- subtle circuit dots -->
+  <g fill="#E2E8F0" opacity="0.08">
+    <circle cx="64" cy="64" r="5"/>
+    <circle cx="96" cy="64" r="5"/>
+    <circle cx="64" cy="96" r="5"/>
+    <circle cx="448" cy="64" r="5"/>
+    <circle cx="416" cy="64" r="5"/>
+    <circle cx="448" cy="96" r="5"/>
+    <circle cx="64" cy="448" r="5"/>
+    <circle cx="96" cy="448" r="5"/>
+    <circle cx="64" cy="416" r="5"/>
+    <circle cx="448" cy="448" r="5"/>
+    <circle cx="416" cy="448" r="5"/>
+    <circle cx="448" cy="416" r="5"/>
+  </g>
+
+  <!-- left workstation -->
+  <g fill="none" stroke="url(#teal)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="74" y="164" width="152" height="106" rx="16"/>
+    <path d="M150 270v22"/>
+    <path d="M118 292h64"/>
+    <path d="M111 203l25 24-25 24"/>
+    <path d="M148 251h34"/>
+  </g>
+
+  <!-- right workstation -->
+  <g fill="none" stroke="url(#blue)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="286" y="164" width="152" height="106" rx="16"/>
+    <path d="M362 270v22"/>
+    <path d="M330 292h64"/>
+    <path d="M323 203l25 24-25 24"/>
+    <path d="M360 251h34"/>
+  </g>
+
+  <!-- secure link -->
+  <path d="M226 217h60" stroke="#F8FAFC" stroke-width="12" stroke-linecap="round"/>
+  <g transform="translate(256 217)">
+    <circle r="31" fill="#0B1220" stroke="#F8FAFC" stroke-width="9"/>
+    <circle cy="-5" r="8" fill="#2DD4BF"/>
+    <path d="M0 3v13" stroke="#2DD4BF" stroke-width="9" stroke-linecap="round"/>
+  </g>
+</svg>

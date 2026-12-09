@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="How Workstation Local works">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#080E1A"/>
+      <stop offset="0.55" stop-color="#0B1220"/>
+      <stop offset="1" stop-color="#0E1A30"/>
+    </linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.6" fill="#E2E8F0" opacity="0.06"/>
+    </pattern>
+    <linearGradient id="teal" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5EEAD4"/>
+      <stop offset="1" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#93C5FD"/>
+      <stop offset="1" stop-color="#60A5FA"/>
+    </linearGradient>
+    <linearGradient id="violet" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C4B5FD"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="green" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6EE7B7"/>
+      <stop offset="1" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#dots)"/>
+
+  <text x="80" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="3" fill="#2DD4BF">WORKSTATION LOCAL</text>
+  <text x="80" y="156" font-family="Segoe UI, Arial, sans-serif" font-size="56" font-weight="700" fill="#F8FAFC" letter-spacing="-1">How it works</text>
+  <text x="80" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#94A3B8">Two Windows PCs. One private SSH link on your own network.</text>
+
+  <!-- steps -->
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <!-- 1 -->
+    <rect x="80" y="252" width="340" height="206" rx="18" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+    <circle cx="112" cy="288" r="18" fill="#0B2A28" stroke="#2DD4BF" stroke-width="2"/>
+    <text x="112" y="295" text-anchor="middle" font-size="18" font-weight="700" fill="#5EEAD4">1</text>
+    <text x="144" y="296" font-size="22" font-weight="700" fill="#F8FAFC">Set up the host</text>
+    <text x="104" y="352" font-size="17" fill="#CBD5E1">Run one script. It installs</text>
+    <text x="104" y="378" font-size="17" fill="#CBD5E1">sshd, creates aiagent, and</text>
+    <text x="104" y="404" font-size="17" fill="#CBD5E1">scopes the firewall to your</text>
+    <text x="104" y="430" font-size="17" fill="#CBD5E1">local subnet.</text>
+
+    <!-- 2 -->
+    <rect x="446" y="252" width="340" height="206" rx="18" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+    <circle cx="478" cy="288" r="18" fill="#0B2138" stroke="#60A5FA" stroke-width="2"/>
+    <text x="478" y="295" text-anchor="middle" font-size="18" font-weight="700" fill="#93C5FD">2</text>
+    <text x="510" y="296" font-size="22" font-weight="700" fill="#F8FAFC">Pair the client</text>
+    <text x="470" y="352" font-size="17" fill="#CBD5E1">The client makes its own key.</text>
+    <text x="470" y="378" font-size="17" fill="#CBD5E1">Copy one small request file to</text>
+    <text x="470" y="404" font-size="17" fill="#CBD5E1">the host and approve it.</text>
+
+    <!-- 3 -->
+    <rect x="812" y="252" width="340" height="206" rx="18" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+    <circle cx="844" cy="288" r="18" fill="#211A3B" stroke="#A78BFA" stroke-width="2"/>
+    <text x="844" y="295" text-anchor="middle" font-size="18" font-weight="700" fill="#C4B5FD">3</text>
+    <text x="876" y="296" font-size="22" font-weight="700" fill="#F8FAFC">Test the link</text>
+    <text x="836" y="352" font-size="17" fill="#CBD5E1">One test checks the address,</text>
+    <text x="836" y="378" font-size="17" fill="#CBD5E1">TCP 22, the SSH config, key</text>
+    <text x="836" y="404" font-size="17" fill="#CBD5E1">login, and the workspace.</text>
+
+    <!-- 4 -->
+    <rect x="1178" y="252" width="340" height="206" rx="18" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+    <circle cx="1210" cy="288" r="18" fill="#0B2A22" stroke="#34D399" stroke-width="2"/>
+    <text x="1210" y="295" text-anchor="middle" font-size="18" font-weight="700" fill="#6EE7B7">4</text>
+    <text x="1242" y="296" font-size="22" font-weight="700" fill="#F8FAFC">Get to work</text>
+    <text x="1202" y="352" font-size="17" fill="#CBD5E1">Open a shell, run commands,</text>
+    <text x="1202" y="378" font-size="17" fill="#CBD5E1">copy files. The host stays</text>
+    <text x="1202" y="404" font-size="17" fill="#CBD5E1">headless and locked.</text>
+  </g>
+
+  <!-- client card -->
+  <rect x="110" y="520" width="500" height="280" rx="20" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+  <g transform="translate(150 556)">
+    <rect width="76" height="52" rx="7" fill="none" stroke="#2DD4BF" stroke-width="3.5"/>
+    <path d="M38 52v9M24 61h28" stroke="#2DD4BF" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M16 17l11 9-11 9M37 35h13" stroke="#5EEAD4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="252" y="586" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#F8FAFC">Your client PC</text>
+  <text x="252" y="614" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#94A3B8">Windows 10 / 11 · runs the menu</text>
+  <g font-family="Consolas, Cascadia Mono, monospace" font-size="16" fill="#CBD5E1">
+    <text x="150" y="668">key:   workstation_local_agent</text>
+    <text x="150" y="700">alias: workstation-local</text>
+    <text x="150" y="732">start: 3-Connect.cmd</text>
+  </g>
+  <rect x="150" y="754" width="420" height="1" fill="#1E293B"/>
+
+  <!-- host card -->
+  <rect x="990" y="520" width="500" height="280" rx="20" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+  <g transform="translate(1030 556)">
+    <rect width="76" height="52" rx="7" fill="none" stroke="#60A5FA" stroke-width="3.5"/>
+    <path d="M38 52v9M24 61h28" stroke="#60A5FA" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M16 17l11 9-11 9M37 35h13" stroke="#93C5FD" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="1132" y="586" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#F8FAFC">The host PC</text>
+  <text x="1132" y="614" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#94A3B8">Windows 10 / 11 · runs headless</text>
+  <g font-family="Consolas, Cascadia Mono, monospace" font-size="16" fill="#CBD5E1">
+    <text x="1030" y="668">sshd:  TCP 22, boot service</text>
+    <text x="1030" y="700">user:  aiagent (standard)</text>
+    <text x="1030" y="732">scope: LocalSubnet only</text>
+  </g>
+  <rect x="1030" y="754" width="420" height="1" fill="#1E293B"/>
+
+  <!-- link -->
+  <g>
+    <text x="800" y="586" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Key-only SSH</text>
+    <path d="M640 646h120" stroke="#2DD4BF" stroke-width="7" stroke-linecap="round"/>
+    <path d="M840 646h120" stroke="#60A5FA" stroke-width="7" stroke-linecap="round"/>
+    <path d="M642 646l18-11v22z" fill="#2DD4BF"/>
+    <path d="M958 646l-18-11v22z" fill="#60A5FA"/>
+    <circle cx="800" cy="646" r="38" fill="#0B1220" stroke="#F8FAFC" stroke-width="7"/>
+    <circle cx="800" cy="638" r="9" fill="#5EEAD4"/>
+    <path d="M800 646v16" stroke="#5EEAD4" stroke-width="8" stroke-linecap="round"/>
+    <text x="800" y="722" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#94A3B8">TCP 22 on your LAN</text>
+    <text x="800" y="748" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#64748B">no cloud relay</text>
+  </g>
+
+  <!-- footer -->
+  <rect x="80" y="844" width="1440" height="1" fill="#1E293B"/>
+  <text x="80" y="878" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#64748B">No router changes · No port forwarding · No console login on the host · MIT licensed</text>
+  <text x="1520" y="878" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#64748B">workstation-local</text>
+</svg>

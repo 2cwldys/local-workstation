@@ -1,0 +1,75 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  parse-and-scan:
+    runs-on: windows-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Parse PowerShell
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $failed = 0
+          Get-ChildItem -Path . -Recurse -Filter *.ps1 | ForEach-Object {
+              $file = $_.FullName
+              $tokens = $null
+              $errors = $null
+              [System.Management.Automation.Language.Parser]::ParseFile(
+                  $file, [ref]$tokens, [ref]$errors) | Out-Null
+              if ($errors -and $errors.Count -gt 0) {
+                  $failed++
+                  foreach ($parseError in $errors) {
+                      Write-Host "::error file=$file,line=$($parseError.Extent.StartLineNumber)::$($parseError.Message)"
+                  }
+              }
+          }
+          if ($failed -gt 0) { exit 1 }
+          Write-Host "All PowerShell files parse cleanly."
+
+      - name: Scan for key material and runtime files
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          # Build the markers from parts so this workflow does not match itself.
+          $needles = @(
+              ('-----BEGIN ' + 'OPENSSH PRIVATE KEY-----'),
+              ('-----BEGIN ' + 'RSA PRIVATE KEY-----'),
+              ('-----BEGIN ' + 'PRIVATE KEY-----'),
+              ('-----BEGIN ' + 'EC PRIVATE KEY-----')
+          )
+          $sources = @('Host', 'Client', 'docs', 'README.md', 'SECURITY.md', 'CONTRIBUTING.md', 'CHANGELOG.md')
+          $hits = @()
+          foreach ($source in $sources) {
+              if (Test-Path -LiteralPath $source) {
+                  $hits += Get-ChildItem -LiteralPath $source -Recurse -File -ErrorAction SilentlyContinue |
+                      Select-String -SimpleMatch -Pattern $needles -ErrorAction SilentlyContinue
+              }
+          }
+          if ($hits.Count -gt 0) {
+              $hits | ForEach-Object { Write-Host "::error file=$($_.Path)::$($_.Line)" }
+              throw 'Private key material was found in the source tree.'
+          }
+
+          $runtime = Get-ChildItem -Path . -Recurse -File |
+              Where-Object { $_.Name -in @('PAIR-REQUEST.txt', 'HOST-INFO.txt', 'config.json') -or
+                             $_.Name -like 'id_rsa*' -or
+                             $_.Name -like 'id_ed25519*' -or
+                             $_.Name -like '*_agent' -or
+                             $_.Extension -eq '.pub' }
+          if ($runtime) {
+              $runtime | ForEach-Object { Write-Host "::error file=$($_.FullName)::Runtime secret or pairing file is tracked." }
+              throw 'Runtime files must not be committed.'
+          }
+
+          Write-Host "No private keys or runtime pairing files found."
