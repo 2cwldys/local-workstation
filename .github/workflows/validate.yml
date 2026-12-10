@@ -73,3 +73,49 @@ jobs:
           }
 
           Write-Host "No private keys or runtime pairing files found."
+
+  linux-client:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Parse Bash
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in Client/unix/*.sh; do
+            echo "Checking $file"
+            bash -n "$file"
+          done
+
+      - name: Smoke test the Linux client
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/workstation-local-home"
+          export WS_SSH_CONFIG="$HOME/.ssh/config"
+          mkdir -p "$HOME"
+          chmod +x Client/unix/*.sh
+
+          ./Client/unix/setup.sh --host 127.0.0.1 --alias workflow-test
+          ./Client/unix/setup.sh --host 127.0.0.1 --alias workflow-test >/dev/null
+
+          grep -q '^Host workflow-test$' "$HOME/.ssh/config"
+          test "$(grep -c '^Host workflow-test$' "$HOME/.ssh/config")" = "1"
+          test -f "$HOME/Workstation-Local-Exchange/PAIR-REQUEST.txt"
+          grep -q '^ssh-ed25519 ' "$HOME/Workstation-Local-Exchange/PAIR-REQUEST.txt"
+          test "$(stat -c '%a' "$HOME/.ssh/workstation_local_agent")" = "600"
+
+          set +e
+          ./Client/unix/test.sh --alias workflow-test >"$RUNNER_TEMP/test.out" 2>&1
+          test_status=$?
+          set -e
+          cat "$RUNNER_TEMP/test.out"
+          grep -Eq 'Key permissions +PASS' "$RUNNER_TEMP/test.out"
+          if [ "$test_status" -eq 0 ]; then
+            echo "The test unexpectedly passed without a reachable host."
+            exit 1
+          fi
+
+          printf '0\n' | ./Client/unix/connect.sh --alias workflow-test >/dev/null

@@ -24,6 +24,14 @@ The alias is what you type after `ssh`. The default is `workstation-local`.
 
 Existing terminals may cache the old alias; open a new one.
 
+On Linux, pass the new alias to the setup script; it rewrites the managed
+block and saves the alias for later tests:
+
+```bash
+./Client/unix/setup.sh --host <address> --alias my-host
+./Client/unix/test.sh
+```
+
 ## Change the agent user name
 
 The default local account is `aiagent`. Changing it is possible but touches
@@ -41,9 +49,12 @@ more places:
    $script:DefaultUser = 'myagent'
    ```
 
+   On Linux, change `WS_DEFAULT_USER` in `Client/unix/_common.sh`, or pass
+   `--user myagent` to `setup.sh`.
+
 3. Update the hard-coded workspace text in
-   `Client\scripts\Test-Connection.ps1` and the examples in `README.md` and
-   `docs/`.
+   `Client\scripts\Test-Connection.ps1`, `Client/unix/test.sh`, and the
+   examples in `README.md` and `docs/`.
 4. Remove the old saved client state and re-run both setups.
 5. If the old account exists, remove it only after the new link works.
 
@@ -78,6 +89,9 @@ Client\1-Setup-Client.cmd -Port 2222
 Client\2-Test-Connection.cmd
 ```
 
+On Linux, use `./Client/unix/setup.sh --host <address> --port 2222`, then
+`./Client/unix/test.sh`.
+
 `Host\1-Setup-Host.cmd` always recreates the rule for port 22. If you re-run
 host setup after changing the port, recreate the rule again or edit the setup
 script's `-LocalPort 22` value.
@@ -109,10 +123,14 @@ subnet explicitly or use a routed private network.
 
 Repeat the client setup on each PC, then pair each request file:
 
-1. On the new client: `Client\1-Setup-Client.cmd`, enter the host address.
-2. Move the newest `PAIR-REQUEST*.txt` to the host.
-3. On the host: `Host\2-Pair-Client.cmd`, select the file.
-4. On the client: `Client\2-Test-Connection.cmd`.
+1. On a Windows client, run `Client\1-Setup-Client.cmd` and enter the host
+   address. On Linux, run `Client/unix/setup.sh --host <address>`.
+2. Move the newest `PAIR-REQUEST*.txt` to the host (Windows) or use the
+   printed `~/Workstation-Local-Exchange/PAIR-REQUEST.txt` (Linux).
+3. On the host, run `Host\2-Pair-Client.cmd` and select the file, or pass the
+   public key with `-PublicKey`.
+4. Test the new client with `Client\2-Test-Connection.cmd` or
+   `Client/unix/test.sh`.
 5. Optionally run `Host\3-Harden-SSH.cmd` again; it is idempotent.
 
 Each client gets its own key line in `authorized_keys`. Revoke one without
@@ -205,12 +223,24 @@ account, but the profile folder may need the explicit removal above.
 3. Remove the matching public key from the host's `authorized_keys` (see
    [`security.md`](security.md#revoking-a-client)).
 
+On Linux:
+
+```bash
+# Delete only the managed block, or remove the whole file if you own it.
+rm -f ~/.ssh/workstation_local_agent ~/.ssh/workstation_local_agent.pub
+rm -rf ~/.config/workstation-local ~/Workstation-Local-Exchange
+```
+
+Then edit `~/.ssh/config` and delete the block between
+`# >>> Workstation Local >>>` and `# <<< Workstation Local <<<`, and remove the
+matching public key from the host.
+
 ## Rebrand the project
 
 If you fork and rename it:
 
 1. Replace `Workstation Local` and `workstation-local` consistently in the
-   scripts, README, docs, and artwork.
+   scripts (including `Client/unix`), README, docs, and artwork.
 2. Keep the SSH config markers unique so they do not collide with other tools.
 3. Update the copyright line in `LICENSE` if you publish your fork.
 4. Re-render the SVG artwork after changing text.

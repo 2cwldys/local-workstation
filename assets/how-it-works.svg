@@ -31,7 +31,7 @@
 
   <text x="80" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="3" fill="#2DD4BF">WORKSTATION LOCAL</text>
   <text x="80" y="156" font-family="Segoe UI, Arial, sans-serif" font-size="56" font-weight="700" fill="#F8FAFC" letter-spacing="-1">How it works</text>
-  <text x="80" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#94A3B8">Two Windows PCs. One private SSH link on your own network.</text>
+  <text x="80" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#94A3B8">A Windows host. A Windows or Linux client. One private SSH link.</text>
 
   <!-- steps -->
   <g font-family="Segoe UI, Arial, sans-serif">
@@ -81,11 +81,11 @@
     <path d="M16 17l11 9-11 9M37 35h13" stroke="#5EEAD4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <text x="252" y="586" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#F8FAFC">Your client PC</text>
-  <text x="252" y="614" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#94A3B8">Windows 10 / 11 · runs the menu</text>
+  <text x="252" y="614" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#94A3B8">Windows 10 / 11 or Linux · runs the menu</text>
   <g font-family="Consolas, Cascadia Mono, monospace" font-size="16" fill="#CBD5E1">
     <text x="150" y="668">key:   workstation_local_agent</text>
     <text x="150" y="700">alias: workstation-local</text>
-    <text x="150" y="732">start: 3-Connect.cmd</text>
+    <text x="150" y="732">start: 3-Connect.cmd / connect.sh</text>
   </g>
   <rect x="150" y="754" width="420" height="1" fill="#1E293B"/>
 

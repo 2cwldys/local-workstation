@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [string]$RequestFile,
+    [string]$PublicKey,
     [switch]$Pause
 )
 
@@ -12,20 +13,31 @@ Write-Host '============================================================' -Foreg
 Write-Host ' Workstation Local - pair a client' -ForegroundColor Cyan
 Write-Host '============================================================' -ForegroundColor Cyan
 
-if (-not $RequestFile) {
+if (-not $RequestFile -and -not $PublicKey) {
     Write-Host ''
     Write-Host 'Select the PAIR-REQUEST.txt file created on the client PC.' -ForegroundColor Yellow
+    Write-Host 'Or press Enter to paste the public key line instead.' -ForegroundColor Gray
     $RequestFile = Read-Host 'Path to PAIR-REQUEST.txt'
-}
-$RequestFile = $RequestFile.Trim().Trim('"').Trim("'")
-
-if (-not (Test-Path -LiteralPath $RequestFile)) {
-    Write-Fail "File not found: $RequestFile"
-    if ($Pause) { [void](Read-Host 'Press Enter to close') }
-    exit 1
+    if (-not $RequestFile) {
+        $PublicKey = Read-Host 'Public key line'
+    }
 }
 
-$content = Get-Content -LiteralPath $RequestFile -Raw
+if ($PublicKey) {
+    # The key is public. Passing it directly is useful when an automation
+    # already has the client's .pub file or the key is on the clipboard.
+    $content = $PublicKey
+} else {
+    $RequestFile = $RequestFile.Trim().Trim('"').Trim("'")
+
+    if (-not (Test-Path -LiteralPath $RequestFile)) {
+        Write-Fail "File not found: $RequestFile"
+        if ($Pause) { [void](Read-Host 'Press Enter to close') }
+        exit 1
+    }
+
+    $content = Get-Content -LiteralPath $RequestFile -Raw
+}
 $keys = @()
 foreach ($line in ($content -split "`r?`n")) {
     $line = $line.Trim()

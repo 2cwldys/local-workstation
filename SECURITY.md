@@ -29,11 +29,12 @@ project, so please allow reasonable time for a fix.
 
 In scope:
 
-- The PowerShell setup, pairing, test, and hardening scripts in this
-  repository.
+- The PowerShell host and Windows client setup, pairing, test, and hardening
+  scripts in this repository.
+- The Bash client scripts in `Client/unix`.
 - The default firewall, account, and SSH configuration produced by those
   scripts.
-- The client key handling and SSH config management.
+- The client key handling and SSH config management on Windows and Linux.
 
 Out of scope:
 
@@ -48,10 +49,11 @@ Out of scope:
 
 - Run `Host\3-Harden-SSH.cmd` after the first successful key login.
 - Keep `aiagent` a standard user.
-- Do not port-forward TCP 22 on the router.
+- Do not port-forward TCP 22 on the router. This project is local-only.
 - Use disk encryption on the client that holds the private key.
+- On Linux, confirm `~/.ssh/workstation_local_agent` is mode `600`.
 - Review `C:\Users\aiagent\.ssh\authorized_keys` periodically.
-- Keep Windows and OpenSSH updated.
+- Keep the host and client operating systems and OpenSSH updated.
 
 The full threat model and revocation steps are in
 [`docs/security.md`](docs/security.md).

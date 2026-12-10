@@ -2,15 +2,23 @@
 
 ## First, check the two ends
 
-On the **client**:
+On a **Windows client**:
 
 ```powershell
 Test-NetConnection <host-address> -Port 22
 ssh -vvv workstation-local "hostname"
 ```
 
-`TcpTestSucceeded : True` means the network path and listener are working. If
-it is `False`, fix the host or the network before changing SSH keys.
+On a **Linux client**, the Bash test does the same checks:
+
+```bash
+./Client/unix/test.sh
+ssh -vvv workstation-local "hostname"
+```
+
+`TcpTestSucceeded : True` (or a passing TCP check) means the network path and
+listener are working. If it fails, fix the host or the network before changing
+SSH keys.
 
 On the **host**, in an elevated PowerShell window:
 
@@ -31,10 +39,13 @@ Get-NetFirewallAddressFilter -AssociatedNetFirewallRule (
 | `Connection refused` | `sshd` is stopped, or the port is wrong | `Start-Service sshd`; check the `Port` in `sshd_config` |
 | `Connection timed out` | Wrong address, firewall, or a different subnet | Run `Test-NetConnection`; confirm both PCs are on the same subnet; check the rule's `RemoteAddress` |
 | `Permission denied (publickey)` | Key not paired, wrong user, or wrong key file | Re-run `Host\2-Pair-Client.cmd`; inspect `authorized_keys`; run `ssh -vvv` |
-| `UNPROTECTED PRIVATE KEY FILE` | The key is readable by other accounts | Client menu **7**, or `icacls` on the key (see below) |
+| `UNPROTECTED PRIVATE KEY FILE` | The key is readable by other accounts | Windows: client menu **7**, or `icacls` on the key. Linux: `chmod 600 ~/.ssh/workstation_local_agent` |
+| `Bad owner or permissions on ~/.ssh/config` | Linux SSH config is group- or world-writable | `chmod 600 ~/.ssh/config` |
 | `Host key verification failed` | The host was reinstalled or its host key changed | Verify the host, then `ssh-keygen -R <host-address>` and reconnect |
-| `Could not resolve hostname workstation-local` | The managed SSH block is missing | Re-run `Client\1-Setup-Client.cmd` |
-| `The term 'ssh' is not recognized` | OpenSSH Client is missing | Install **OpenSSH Client** in Optional Features, then reopen the terminal |
+| `Could not resolve hostname workstation-local` | The managed SSH block is missing | Re-run `Client\1-Setup-Client.cmd` or `Client/unix/setup.sh` |
+| `The term 'ssh' is not recognized` | Windows OpenSSH Client is missing | Install **OpenSSH Client** in Optional Features, then reopen the terminal |
+| `ssh-keygen: command not found` | Linux OpenSSH client package is incomplete | Install the OpenSSH client package for your distribution |
+| `bash: /usr/bin/env: 'bash\r'` | The Linux scripts were checked out with Windows CRLF | Run `sed -i 's/\r$//' Client/unix/*.sh` or re-checkout with LF |
 | `scp: dest open ... Permission denied` | Wrong remote path or workspace ACL | Use `C:/Users/aiagent/workspace/` and confirm the folder exists |
 | UAC prompt never appears | The `.cmd` was not started as administrator | Right-click the `.cmd` and choose **Run as administrator** |
 | `aiagent` is locked out | Too many failed local logons | As admin: `Unlock-LocalUser -Name aiagent` |
@@ -59,6 +70,14 @@ Then verify:
 
 ```powershell
 icacls $key
+```
+
+On Linux:
+
+```bash
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/config ~/.ssh/workstation_local_agent
+chmod 644 ~/.ssh/workstation_local_agent.pub
 ```
 
 ## Check the effective SSH server configuration
@@ -131,6 +150,14 @@ can also contain your user name and paths; redact it before sharing.
 
    Then pair the new public key on the host.
 
+On Linux, re-run `Client/unix/setup.sh --host <address>` to repair the config,
+or remove the key and run it again to generate a new one:
+
+```bash
+rm -f ~/.ssh/workstation_local_agent ~/.ssh/workstation_local_agent.pub
+./Client/unix/setup.sh --host <address>
+```
+
 ## Reset the host setup
 
 `Host\1-Setup-Host.cmd` is safe to re-run. It does not remove existing
@@ -144,8 +171,9 @@ If you need a clean removal, see
 
 Collect, then redact:
 
-- Windows version and build on both PCs.
-- The output of `Test-NetConnection <host> -Port 22`.
+- Windows version and build on the host, and the client OS and version.
+- The output of `Test-NetConnection <host> -Port 22`, or
+  `./Client/unix/test.sh` on Linux.
 - The output of `ssh -vvv workstation-local "hostname"` (remove user names and
   paths if you prefer).
 - `Get-Service sshd` and the firewall rule output.

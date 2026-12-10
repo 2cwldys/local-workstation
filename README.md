@@ -5,38 +5,59 @@
 <h1 align="center">Workstation Local</h1>
 
 <p align="center">
-  <strong>A private PC-to-PC remote workspace on your own LAN.</strong><br>
+  <strong>Turn an older Windows PC into a private agent workstation on your LAN.</strong><br>
   SSH · key-only · no cloud · no port forwarding
 </p>
 
 <p align="center">
-  <img alt="Platform: Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4?style=flat-square">
+  <img alt="Host: Windows 10 and 11" src="https://img.shields.io/badge/host-Windows%2010%20%7C%2011-0078D4?style=flat-square">
+  <img alt="Client: Windows and Linux" src="https://img.shields.io/badge/client-Windows%20%7C%20Linux-2DD4BF?style=flat-square">
+  <img alt="Scope: local network only" src="https://img.shields.io/badge/scope-local%20network%20only-F59E0B?style=flat-square">
   <img alt="PowerShell 5.1" src="https://img.shields.io/badge/PowerShell-5.1-5391FE?style=flat-square">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2DD4BF?style=flat-square"></a>
 </p>
 
 ![Workstation Local banner](assets/banner.png)
 
+> **Local use only.** This project is for a trusted home or office LAN. It is
+> not a remote-access service and must not be exposed to the internet. The
+> host firewall is scoped to `LocalSubnet`, and no router port forwarding is
+> configured.
+
 ## What it is
 
-Workstation Local turns two Windows PCs on the same network into a small
-remote-work pair. The **host** runs OpenSSH Server and a dedicated standard
-account. The **client** connects with its own private key. There is no cloud
-service, no relay, no router change, and no port forwarding.
+Workstation Local turns an older Windows PC into a private shell and file
+workspace for a newer computer on the same LAN. The **host** runs OpenSSH
+Server and a dedicated standard account. The **client** connects with its own
+private key. The host must be Windows; the client can be Windows or Linux.
+There is no cloud service, no relay, no router change, and no port forwarding.
+
+It is a good fit when you want an AI agent (or a person) on a newer machine to
+keep using an older PC as a real workstation, without giving that agent a
+graphical desktop or an administrator account.
 
 Use it to:
 
+- Keep an older Windows PC useful as an agent workstation.
 - Run commands on a headless home PC from your laptop.
 - Give an AI agent a constrained shell on another machine.
 - Copy files into a workspace without exposing the rest of the host.
 - Keep a backup workstation reachable from the local network.
 
+| Good fit | Not a fit |
+|---|---|
+| A trusted home or office LAN | Internet-facing remote access |
+| A Windows host you control | An untrusted public network |
+| Windows or Linux clients | A graphical desktop or RDP replacement |
+| One or a few key-only clients | A multi-tenant server or cloud relay |
+
 ![How Workstation Local works](assets/how-it-works.png)
 
 ## Quick start
 
-You need administrator rights on both PCs. The whole flow takes about five
-minutes plus one file handoff.
+You need administrator rights on the Windows host and on a Windows client for
+the one-time setup. A Linux client needs no administrator rights. The whole
+flow takes about five minutes plus one file handoff.
 
 ### 1. Set up the host PC
 
@@ -49,19 +70,43 @@ minutes plus one file handoff.
    `Desktop\Workstation-Local-Exchange` (or a timestamped variant if antivirus
    blocks the normal name).
 
-### 2. Set up the client PC
+### 2. Set up a Windows client
 
 1. Copy the **`Client`** folder to the client.
 2. Double-click **`Client\1-Setup-Client.cmd`**, enter the host address, and
-   let it create this PC's SSH key.
+   let it create this PC's SSH key. The key is generated locally.
 3. It writes **`PAIR-REQUEST.txt`** to
    `Desktop\Workstation-Local-Exchange`. If a previous request is locked by
    antivirus, it writes a timestamped `PAIR-REQUEST-<time>.txt` instead. Move
    the newest file to the host.
 4. On the host, double-click **`Host\2-Pair-Client.cmd`** and select the file.
+   If you already have the public key line, you can pass it directly instead:
+   `Host\2-Pair-Client.cmd -PublicKey "ssh-ed25519 AAAA..."`
 5. Back on the client, double-click **`Client\2-Test-Connection.cmd`**.
    Every line should say **PASS**.
 6. Open the menu with **`Client\3-Connect.cmd`**.
+
+### Alternative: Linux client
+
+The host is still Windows. A Linux client with Bash and OpenSSH can use the
+barebones client in `Client/unix`:
+
+```bash
+chmod +x Client/unix/*.sh
+./Client/unix/setup.sh --host <host-address>
+```
+
+`setup.sh` generates the key, writes the SSH alias, and creates
+`~/Workstation-Local-Exchange/PAIR-REQUEST.txt`. Copy that file to the host,
+pair it with `Host\2-Pair-Client.cmd`, then run:
+
+```bash
+./Client/unix/test.sh
+./Client/unix/connect.sh
+```
+
+macOS usually works with the same Bash scripts, but Linux is the tested
+target. See [`Client/unix/README.md`](Client/unix/README.md).
 
 ### 3. Lock it down
 
@@ -69,9 +114,11 @@ After the key login works, run **`Host\3-Harden-SSH.cmd`** on the host. It
 disables password authentication, keeps public-key authentication, and adds
 basic connection limits.
 
-> **Why the file handoff?** Without a cloud broker, one small exchange is
-> unavoidable. The pairing file contains a **public** key and the client
-> computer name. The private key never leaves the client.
+> **How keys work:** the client generates its own Ed25519 key automatically.
+> The pairing file contains only the **public** key and the client computer
+> name; the private key never leaves the client. The file is not transmitted
+> automatically: move it to the host and approve it. That manual approval is
+> the trust boundary, so there is no cloud auto-enrollment.
 
 ## What you get
 
@@ -86,14 +133,18 @@ basic connection limits.
 | **7** Repair key permissions | Fixes the usual "unprotected private key" error |
 | **8** Change target / re-run setup | Updates the host address or alias |
 
-The client setup writes a managed block to `%USERPROFILE%\.ssh\config`, so
-normal OpenSSH tools work too:
+The Windows client writes a managed block to `%USERPROFILE%\.ssh\config`; the
+Linux client writes the same block to `~/.ssh/config`. Normal OpenSSH tools
+work too:
 
 ```powershell
 ssh workstation-local "hostname; whoami"
 scp .\report.txt workstation-local:C:/Users/aiagent/workspace/
 scp workstation-local:C:/Users/aiagent/workspace/report.txt .\
 ```
+
+On Linux, use `Client/unix/connect.sh` for the menu, or the same `ssh` and
+`scp` commands shown above.
 
 ## Security at a glance
 
@@ -106,8 +157,8 @@ scp workstation-local:C:/Users/aiagent/workspace/report.txt .\
 - **Local network only:** the firewall rule allows TCP 22 from `LocalSubnet`
   only. Nothing is exposed to the internet.
 - **No cloud dependency:** no account, no relay, no third-party agent.
-- **Private key stays local:** the key lives on the client with a restricted
-  ACL. Only the public key is copied to the host.
+- **Private key stays local:** the key lives on the client with restricted
+  permissions. Only the public key is copied to the host.
 
 Read [`docs/security.md`](docs/security.md) for the threat model, revocation
 steps, and the full hardening checklist.
@@ -116,15 +167,17 @@ steps, and the full hardening checklist.
 
 | Item | Requirement |
 |---|---|
-| Operating system | Windows 10 or 11 on both PCs. Windows 11 is recommended; Windows 10 is end-of-support. |
-| PowerShell | Windows PowerShell 5.1 (built in) |
+| Host OS | Windows 10 or 11. Windows 11 is recommended; Windows 10 is end-of-support. |
+| Client OS | Windows 10 or 11, or Linux with Bash 3.2+ and OpenSSH. macOS usually works with the Linux scripts but is not tested. |
 | Host features | OpenSSH Server (the setup installs it if missing) |
-| Client features | OpenSSH Client (the setup installs it if missing) |
-| Permissions | Administrator on each PC for the one-time setup |
-| Network | Same LAN/subnet, or a routed private network that includes both PCs |
+| Windows client | OpenSSH Client (the setup installs it if missing), PowerShell 5.1 |
+| Linux client | `bash`, `ssh`, `ssh-keygen`, and `scp` |
+| Permissions | Administrator on the host and on a Windows client for setup; no admin needed on Linux |
+| Network | Same trusted LAN/subnet, or a routed private network that includes both PCs |
 | Host address | Stable IPv4 address; a DHCP reservation is recommended |
 
-No domain, cloud account, router login, or port forwarding is required.
+No domain, cloud account, router login, or port forwarding is required. Do not
+expose TCP 22 to the internet.
 
 ## How it works
 
@@ -132,10 +185,12 @@ No domain, cloud account, router login, or port forwarding is required.
    creates `aiagent`, gives it a workspace and logs folder, adds the
    `Workstation Local SSH` firewall rule for `LocalSubnet`, and writes host
    information to the desktop exchange folder.
-2. **Client setup** creates an Ed25519 key, writes the `workstation-local`
-   SSH alias, and produces a pairing request containing only the public key.
+2. **Client setup** (Windows or Linux) creates an Ed25519 key, writes the
+   `workstation-local` SSH alias, and produces a pairing request containing
+   only the public key.
 3. **Pairing** appends that public key to
-   `C:\Users\aiagent\.ssh\authorized_keys`.
+   `C:\Users\aiagent\.ssh\authorized_keys`. The host accepts a request file or
+   a direct `-PublicKey` line.
 4. **Testing** checks TCP 22, the SSH config, key login, and the remote
    workspace before you rely on it.
 5. **Daily use** is plain `ssh` and `scp`, or the menu.
@@ -160,6 +215,7 @@ Workstation-Local/
     2-Test-Connection.cmd     end-to-end link test
     3-Connect.cmd             interactive menu
     scripts/                  PowerShell implementation
+    unix/                     barebones Linux client (Bash)
   assets/                     logo, banner, diagrams
   docs/                       architecture, security, troubleshooting
   .github/                    issue templates and validation workflow
@@ -168,14 +224,36 @@ Workstation-Local/
 
 ## FAQ
 
+**Does it generate keys automatically?**
+Yes. Both client setups create a unique Ed25519 key on first run, write the
+managed SSH config, and produce a pairing request containing only the public
+key. The request is not sent anywhere; move it to the host and approve it. If
+you already have the public key line, the host accepts it directly:
+`Host\2-Pair-Client.cmd -PublicKey "ssh-ed25519 AAAA..."`.
+
 **Does it need the internet?**
 Only to download the repository and, if Windows is missing OpenSSH, to install
 the optional feature. Daily use is entirely local.
 
+**Is it self-contained?**
+Yes for Windows use: PowerShell 5.1 and Windows OpenSSH, with no third-party
+modules or cloud service. The Linux client needs only Bash and OpenSSH.
+
 **Can I use it over the internet?**
-Not as shipped. The firewall scope is `LocalSubnet`, and no port forwarding is
-configured. If you need remote access, put both PCs on a VPN you trust. That is
-a separate design decision.
+No. This is a local-only design. The firewall scope is `LocalSubnet`, no port
+forwarding is configured, and you should not expose TCP 22 to the internet. If
+you need remote access, use a VPN you trust; that is outside this project's
+scope.
+
+**Does it work with Linux?**
+The host is Windows-only. A Linux client can use the scripts in
+`Client/unix`. macOS usually works with the same Bash scripts, but Linux is the
+tested target.
+
+**Is it only for old PCs?**
+It works between any supported host and client, but it is designed for keeping
+an older Windows machine useful as an agent workstation: shell access and file
+transfer without a graphical desktop or administrator rights.
 
 **Is it one click?**
 It is two one-time setups and one small file handoff. Windows requires a UAC
@@ -185,22 +263,24 @@ approval on each PC, and the pairing file replaces a cloud login.
 No. This is SSH: a shell, commands, and file transfer. It does not use RDP.
 
 **Can I connect more than one client?**
-Yes. Run `Client\1-Setup-Client.cmd` on each client, then
-`Host\2-Pair-Client.cmd` with each request file. Each client gets its own key.
+Yes. Run the client setup on each PC, then `Host\2-Pair-Client.cmd` with each
+request file or public key. Each client gets its own key.
 
 **What if the host IP changes?**
 Run `Host\4-Show-Host-Info.cmd` for the new address, then choose menu option
-**8** on the client or run `1-Setup-Client.cmd -Target <address>`.
+**8** on a Windows client or run `1-Setup-Client.cmd -Target <address>`. On
+Linux, re-run `Client/unix/setup.sh --host <address>`.
 
 **How do I remove a client?**
 Delete its line from `C:\Users\aiagent\.ssh\authorized_keys` on the host.
 See [`docs/security.md`](docs/security.md#revoking-a-client).
 
 **My antivirus blocks the pairing file.**
-The client writes a fresh timestamped file when it cannot overwrite the old
-one. If every write is blocked, allow
+On Windows, the client writes a fresh timestamped file when it cannot
+overwrite the old one. If every write is blocked, allow
 `Desktop\Workstation-Local-Exchange` in your antivirus, or run the setup from a
-folder it allows. The pairing file contains only a public key.
+folder it allows. On Linux, the request is written to
+`~/Workstation-Local-Exchange`. The pairing file contains only a public key.
 
 **Can I change the username, port, or workspace?**
 Yes, but it means editing both kits consistently. See

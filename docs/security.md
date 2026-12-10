@@ -1,11 +1,23 @@
 # Security model
 
+## Scope
+
+Workstation Local is a **local-only** tool for a trusted home or office LAN. It
+is not designed for internet exposure, multi-tenant hosting, or an untrusted
+network. The default firewall rule is scoped to `LocalSubnet`, and no router
+port forwarding is created. If you extend the network with a VPN, treat that
+VPN as a separate trust boundary and review it before relying on it.
+
+The host is Windows-only. The client can be Windows or Linux; the same key and
+host-authorization rules apply to both.
+
 ## Assets
 
 | Asset | Where it lives | Why it matters |
 |---|---|---|
 | Host data | Host disks and user profiles | The agent can read what a standard user can read |
-| Client private key | `%USERPROFILE%\.ssh\workstation_local_agent` | Anyone with it can log in as `aiagent` until revoked |
+| Windows client private key | `%USERPROFILE%\.ssh\workstation_local_agent` | Anyone with it can log in as `aiagent` until revoked |
+| Linux client private key | `~/.ssh/workstation_local_agent` | Anyone with it can log in as `aiagent` until revoked |
 | Host public key | `C:\Users\aiagent\.ssh\authorized_keys` | Defines which clients are trusted |
 | `aiagent` password | Local SAM database | Used for local console logon; SSH uses the key |
 | SSH configuration | `C:\ProgramData\ssh\sshd_config` | Controls authentication and session behavior |
@@ -19,11 +31,11 @@ public key and the client computer name.
 [ client PC ] -- TCP 22 / SSH / key-only --> [ LocalSubnet firewall ] --> [ sshd ] --> [ aiagent ]
 ```
 
-- The **client** is trusted to hold a private key and run commands as
-  `aiagent`.
+- The **client** (Windows or Linux) is trusted to hold a private key and run
+  commands as `aiagent`.
 - The **LAN** is trusted for transport availability, but SSH protects the
   contents of the connection. A hostile LAN can still block, redirect, or
-  observe metadata.
+  observe metadata. Do not expose the host to the internet.
 - The **host** is trusted to enforce Windows account and file permissions.
 - The **agent account** is not trusted with administrator rights.
 
@@ -35,7 +47,8 @@ public key and the client computer name.
 | Password guessing | Key-only SSH after hardening; `MaxAuthTries 3` | Password auth is available until `3-Harden-SSH.cmd` runs |
 | Credential stuffing | No password is accepted over SSH after hardening | The local Windows password still exists for console logon |
 | Lateral movement from the host | `aiagent` is a standard user; no service, firewall, or install rights | It can read files that standard users can read and run normal user programs |
-| Stolen client key | Key ACL, disk encryption, revocation, separate key per client | The thief has access until the key is removed |
+| Stolen client key | Restricted key permissions, disk encryption, revocation, separate key per client | The thief has access until the key is removed |
+| Linux client key readable by other users | `umask 077`, `chmod 600`, and disk encryption | A root compromise or a copied backup defeats this |
 | Malicious or mistaken agent | Workspace-only default; no admin rights; explicit approval for privileged tasks | It can consume CPU/disk and run any program available to a standard user |
 | Network eavesdropping | SSH encrypts the session | Traffic analysis, DNS, and ARP metadata remain visible |
 | Host-key substitution | `StrictHostKeyChecking accept-new`; verify the fingerprint out of band for high-assurance setups | First connection is trust-on-first-use |
@@ -51,8 +64,10 @@ public key and the client computer name.
 - [ ] Confirm the firewall rule is limited to `LocalSubnet`, not `Any`.
 - [ ] Confirm the built-in broad OpenSSH firewall rules are disabled.
 - [ ] Do not create a router port-forward for TCP 22.
-- [ ] Enable BitLocker on the client and, if possible, the host.
-- [ ] Keep Windows and OpenSSH updated on both PCs.
+- [ ] Enable BitLocker on a Windows client and, if possible, the host.
+- [ ] Enable disk encryption on a Linux client.
+- [ ] Confirm the Linux key is `600` and `~/.ssh` is not world-readable.
+- [ ] Keep the host and client operating systems and OpenSSH updated.
 - [ ] Remove unused keys from `authorized_keys`.
 - [ ] Use a DHCP reservation so the host address is stable.
 - [ ] Run the client as your normal account; do not run it elevated.
@@ -93,7 +108,15 @@ From the client, a non-interactive login proves the key path:
 ssh -o BatchMode=yes workstation-local "hostname; whoami"
 ```
 
-It should print the host name and `host\aiagent` without any prompt.
+It should print the host name and `host\aiagent` without any prompt. The same
+command works on Linux, where the alias lives in `~/.ssh/config`. On Linux,
+also confirm the key is not group- or world-readable:
+
+```bash
+stat -c '%a %n' ~/.ssh/workstation_local_agent
+```
+
+The expected mode is `600`.
 
 ## Revoking a client
 
@@ -121,20 +144,31 @@ It should print the host name and `host\aiagent` without any prompt.
    fail immediately. Restarting `sshd` is not required for an
    `authorized_keys` change.
 
-4. Delete the private key from the revoked client:
+4. Delete the private key from the revoked client.
+
+   Windows:
 
    ```powershell
    Remove-Item "$HOME\.ssh\workstation_local_agent" -Force
    Remove-Item "$HOME\.ssh\workstation_local_agent.pub" -Force
    ```
 
+   Linux:
+
+   ```bash
+   rm -f ~/.ssh/workstation_local_agent ~/.ssh/workstation_local_agent.pub
+   ```
+
 ## Key rotation
 
 1. Leave the old key in place until the new one works.
-2. On the client, rename or delete the key, then run
-   `Client\1-Setup-Client.cmd` with the same target. It generates a new key.
-3. Pair the new public key on the host with `Host\2-Pair-Client.cmd`.
-4. Run `Client\2-Test-Connection.cmd`; every check must pass.
+2. On the client, rename or delete the key, then re-run the client setup with
+   the same target. It generates a new key. Windows uses
+   `Client\1-Setup-Client.cmd`; Linux uses `Client/unix/setup.sh`.
+3. Pair the new public key on the host with `Host\2-Pair-Client.cmd`, using
+   the request file or `-PublicKey`.
+4. Run the client test; every check must pass. Windows uses
+   `Client\2-Test-Connection.cmd`; Linux uses `Client/unix/test.sh`.
 5. Remove the old key line from `authorized_keys`.
 
 Each client should have its own key. Do not copy a private key between PCs.
@@ -169,6 +203,10 @@ Redact them before posting a public issue.
 - No support for an untrusted LAN. SSH encrypts traffic, but a hostile network
   can still disrupt or observe metadata.
 - No automatic key expiry. Revocation is manual.
+- No automatic key distribution. The client generates the key and request, but
+  a human must approve the public key on the host. That is the trust boundary.
+- The Linux client is barebones and does not configure or harden the host.
+- macOS is not a tested client target.
 - Windows 10 is end-of-support. Prefer Windows 11.
 
 If the host stores data that `aiagent` must not read, fix the NTFS permissions

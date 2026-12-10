@@ -53,7 +53,7 @@
 
   <!-- wordmark -->
   <text x="250" y="242" font-family="Segoe UI, Arial, sans-serif" font-size="62" font-weight="700" fill="#F8FAFC" letter-spacing="-1.5">Workstation Local</text>
-  <text x="252" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="27" fill="#CBD5E1">A private PC-to-PC remote workspace</text>
+  <text x="252" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="27" fill="#CBD5E1">A private agent workspace</text>
   <text x="252" y="336" font-family="Segoe UI, Arial, sans-serif" font-size="27" fill="#CBD5E1">on your own LAN.</text>
 
   <!-- feature chips -->
@@ -96,6 +96,6 @@
   </g>
 
   <!-- footer -->
-  <text x="80" y="570" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#64748B">Windows 10 / 11  ·  PowerShell 5.1  ·  MIT licensed</text>
+  <text x="80" y="570" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#64748B">Windows host  ·  Windows or Linux client  ·  MIT licensed</text>
   <text x="1200" y="570" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#64748B">No cloud account. No relay. Just your LAN.</text>
 </svg>

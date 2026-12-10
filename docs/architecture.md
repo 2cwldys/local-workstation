@@ -2,10 +2,14 @@
 
 ## Purpose
 
-Workstation Local gives one Windows PC (`client`) a shell and file-transfer
-path to another Windows PC (`host`) over the local network. It is deliberately
-small: OpenSSH, one standard local account, one inbound port, and no cloud
-component.
+Workstation Local gives a client PC a shell and file-transfer path to a Windows
+PC (`host`) over a trusted local network. The client can run Windows or Linux.
+It is deliberately small: OpenSSH, one standard local account, one inbound
+port, and no cloud component.
+
+The host is Windows-only. The Linux client is a barebones Bash layer over the
+same OpenSSH protocol; it does not configure or harden the host. The project is
+local-only by design and is not intended for internet exposure.
 
 ## Component map
 
@@ -28,8 +32,13 @@ Client PC                                      Host PC
                                                +------------------------------+
 ```
 
+A Linux client replaces the PowerShell client pieces with
+`Client/unix/setup.sh`, `test.sh`, and `connect.sh`. The host pieces and the
+SSH protocol are unchanged.
+
 The desktop folder `Workstation-Local-Exchange` is the handoff point for the
-pairing request and host information. It is not a network share by default;
+pairing request and host information. The Linux client uses
+`~/Workstation-Local-Exchange` instead. Neither is a network share by default;
 move the file however you prefer (USB, an existing share, or a chat message).
 Only public keys and addresses belong in it.
 
@@ -56,6 +65,8 @@ the scoped rule. It also grants the agent account full control of its own
 
 ## Client pieces
 
+### Windows client
+
 | Piece | Detail |
 |---|---|
 | Private key | `%USERPROFILE%\.ssh\workstation_local_agent` |
@@ -65,9 +76,21 @@ the scoped rule. It also grants the agent account full control of its own
 | Saved state | `%APPDATA%\WorkstationLocal\config.json` |
 | Pairing request | `Desktop\Workstation-Local-Exchange\PAIR-REQUEST.txt` (timestamped fallback) |
 
+### Linux client
+
+| Piece | Detail |
+|---|---|
+| Private key | `~/.ssh/workstation_local_agent` |
+| Public key | Same path with `.pub` |
+| SSH config | Managed block in `~/.ssh/config` |
+| Alias | `workstation-local` |
+| Saved state | `~/.config/workstation-local/alias` |
+| Pairing request | `~/Workstation-Local-Exchange/PAIR-REQUEST.txt` |
+
 The managed block is delimited by `# >>> Workstation Local >>>` and
 `# <<< Workstation Local <<<`. Re-running setup replaces only that block and
-backs up the previous config first.
+backs up the previous config first. Both clients generate their own key; the
+pairing request contains only the public key.
 
 ## Setup sequence
 
@@ -84,10 +107,10 @@ sequenceDiagram
     Host->>Host: Add LocalSubnet firewall rule
     Host-->>Admin: Print address + HOST-INFO.txt
 
-    Admin->>Client: Client\1-Setup-Client.cmd
+    Admin->>Client: Client\1-Setup-Client.cmd (or Client/unix/setup.sh)
     Client->>Client: Generate Ed25519 key
     Client->>Client: Write workstation-local SSH block
-    Client-->>Admin: PAIR-REQUEST*.txt (public key)
+    Client-->>Admin: PAIR-REQUEST (public key)
 
     Admin->>Host: Host\2-Pair-Client.cmd
     Host->>Host: Append key to authorized_keys
@@ -106,7 +129,7 @@ sequenceDiagram
 1. The client resolves the `workstation-local` alias from its SSH config.
 2. It opens TCP 22 to the host address.
 3. Windows Firewall evaluates the `Workstation Local SSH` rule and the
-   `LocalSubnet` scope.
+   `LocalSubnet` scope. This is the local-only boundary.
 4. `sshd` accepts the connection and offers public-key authentication.
 5. The client signs the challenge with its private key.
 6. `sshd` checks `C:\Users\aiagent\.ssh\authorized_keys`.
@@ -114,9 +137,25 @@ sequenceDiagram
 8. The client runs a command, opens a shell, or copies a file with `scp`.
 
 Only TCP 22 is required inbound. No outbound service, broker, or account is
-used.
+used. The firewall scope is the local subnet; do not add a router port
+forward.
 
 ## Design decisions
+
+### Local-only scope
+
+The firewall rule is scoped to `LocalSubnet`, and the setup does not create a
+router port forward. The intended use is a trusted home or office LAN, not the
+public internet. A VPN can extend the network if the operator understands that
+separate trust boundary, but internet exposure is outside this design.
+
+### Windows host, Windows or Linux client
+
+The host pieces depend on Windows OpenSSH Server, Windows accounts, Windows
+Firewall, and `C:\ProgramData\ssh`, so the host remains Windows-only. The
+client is just an OpenSSH peer: Windows gets a PowerShell kit, and Linux gets a
+small Bash kit with the same key and config conventions. macOS usually works
+with the Bash kit but is not the tested target.
 
 ### SSH instead of RDP
 
@@ -145,9 +184,11 @@ internet even if the router's default configuration changes.
 
 ### Manual pairing
 
-There is no cloud broker and no trust-on-first-use. A human moves one small
-request file from the client to the host and approves it. The file contains a
-public key, not a secret.
+There is no cloud broker and no automatic trust-on-first-use. The client
+generates the key and the pairing request automatically, but a human moves the
+request to the host and approves it. The host can accept the request file or a
+direct `-PublicKey` line. Either way, the exchanged material is a public key,
+not a secret. The approval step is the trust boundary.
 
 ## Failure handling
 
@@ -157,14 +198,15 @@ public key, not a secret.
 | `sshd` stops | Connection refused | `Start-Service sshd`; rerun host setup if needed |
 | Firewall rule missing | Timeout | Rerun `Host\1-Setup-Host.cmd` |
 | Key removed | `Permission denied (publickey)` | Pair the client again |
-| Config block removed | Alias unknown | Rerun `Client\1-Setup-Client.cmd` |
+| Config block removed | Alias unknown | Rerun `Client\1-Setup-Client.cmd` or `Client/unix/setup.sh` |
+| Linux key permissions too open | `UNPROTECTED PRIVATE KEY FILE` | `chmod 600 ~/.ssh/workstation_local_agent` |
 | Host key changed | SSH warns about identification | Verify the host, then `ssh-keygen -R <address>` |
 | Agent account locked | Login fails | `Unlock-LocalUser -Name aiagent` as admin |
 
 ## Extending
 
-- **More clients:** repeat the client setup and pairing for each PC. Every
-  client gets a separate key line.
+- **More clients:** repeat the client setup and pairing for each PC, Windows or
+  Linux. Every client gets a separate key line.
 - **A different port:** change `Port` in `sshd_config`, the firewall rule, and
   the client config together. See [`customize.md`](customize.md).
 - **A narrower scope:** replace `LocalSubnet` with a specific CIDR, for example

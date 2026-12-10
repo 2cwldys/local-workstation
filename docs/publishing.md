@@ -49,7 +49,7 @@ git config user.email "you@example.com"
 Commit:
 
 ```powershell
-git commit -m "Initial release: Workstation Local 1.0.0"
+git commit -m "Initial release: Workstation Local 1.1.0"
 ```
 
 ## 3. Create the GitHub repository
@@ -81,15 +81,15 @@ Authenticate and create the repository:
 ```powershell
 gh auth login
 gh repo create workstation-local --public --source . --remote origin --push `
-  --description "A private, local-network PC-to-PC workstation over SSH. No cloud, no port forwarding."
+  --description "A local-only Windows PC-to-PC agent workstation over SSH, with Windows and Linux clients. No cloud, no port forwarding."
 ```
 
 ## 4. Configure the repository
 
 On GitHub, open **Settings**:
 
-- **Description:** `A private, local-network PC-to-PC workstation over SSH. No cloud, no port forwarding.`
-- **Topics:** `windows`, `ssh`, `powershell`, `remote-access`, `lan`,
+- **Description:** `A local-only Windows PC-to-PC agent workstation over SSH, with Windows and Linux clients. No cloud, no port forwarding.`
+- **Topics:** `windows`, `linux`, `ssh`, `powershell`, `bash`, `local-network`,
   `openssh`, `key-auth`, `homelab`, `ai-agent`, `workstation`
 - **Social preview:** upload `assets/banner.png`. GitHub recommends a
   1280×640 image; the 2560×1280 render has the same 2:1 shape.
@@ -104,14 +104,24 @@ in the repository sidebar.
 ## 5. Publish a release
 
 ```powershell
-git tag -a v1.0.0 -m "Workstation Local 1.0.0"
-git push origin v1.0.0
+git tag -a v1.1.0 -m "Workstation Local 1.1.0"
+git push origin v1.1.0
 ```
 
-Then open **Releases** → **Draft a new release**, choose `v1.0.0`, and copy the
-1.0.0 section from [`CHANGELOG.md`](../CHANGELOG.md). GitHub also offers a
-source ZIP automatically; do not attach a ZIP that contains generated pairing
-files.
+Then open **Releases** → **Draft a new release**, choose `v1.1.0`, and copy the
+1.1.0 section from [`CHANGELOG.md`](../CHANGELOG.md). GitHub also offers a
+source ZIP automatically.
+
+For a local distribution ZIP, build it from tracked files so runtime pairing
+data cannot sneak in:
+
+```powershell
+git archive --format=zip --prefix=Workstation-Local-1.1.0/ `
+    -o ..\Workstation-Local-1.1.0.zip HEAD
+```
+
+Attach that ZIP only after checking its contents. Never attach a ZIP that
+contains generated pairing files or a private key.
 
 ## 6. Verify the public tree
 
@@ -145,7 +155,8 @@ never contain one.
 
 For a small project, a single `main` branch is fine. If you accept outside
 contributions, add a branch protection rule that requires the **validate**
-workflow to pass before merging. The workflow parses every PowerShell file and
+workflow to pass before merging. The workflow parses every PowerShell file,
+checks the Linux Bash client, runs a sandboxed Linux setup smoke test, and
 scans the source for accidental private-key blocks.
 
 ## Optional: signed releases
@@ -154,7 +165,7 @@ For a higher-assurance release:
 
 ```powershell
 git config commit.gpgsign true
-git tag -s v1.0.0 -m "Workstation Local 1.0.0"
+git tag -s v1.1.0 -m "Workstation Local 1.1.0"
 ```
 
 Publish the public signing key with your GitHub account and document the
