@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Shared helpers for the Workstation Local Linux client.
+# Shared helpers for the Local Workstation Linux client.
 # Source this file from setup.sh, test.sh, or connect.sh.
 # It deliberately does not change the caller's shell options.
 
-WS_BEGIN="# >>> Workstation Local >>>"
-WS_END="# <<< Workstation Local <<<"
-WS_DEFAULT_ALIAS="workstation-local"
+WS_BEGIN="# >>> Local Workstation >>>"
+WS_END="# <<< Local Workstation <<<"
+WS_DEFAULT_ALIAS="local-workstation"
 WS_DEFAULT_USER="aiagent"
 WS_DEFAULT_PORT="22"
-WS_STATE_DIR="${XDG_CONFIG_HOME:-${HOME:-}/.config}/workstation-local"
+WS_STATE_DIR="${XDG_CONFIG_HOME:-${HOME:-}/.config}/local-workstation"
 WS_ALIAS_FILE="$WS_STATE_DIR/alias"
-WS_EXCHANGE_DIR="${HOME:-}/Workstation-Local-Exchange"
+WS_EXCHANGE_DIR="${HOME:-}/Local-Workstation-Exchange"
 
 ws_say()  { printf '\n==> %s\n' "$*"; }
 ws_ok()   { printf '  [ok]   %s\n' "$*"; }
@@ -24,7 +24,7 @@ ws_require_ssh() {
 }
 
 ws_default_key() {
-    printf '%s\n' "${HOME:-}/.ssh/workstation_local_agent"
+    printf '%s\n' "${HOME:-}/.ssh/local_workstation_agent"
 }
 
 ws_expand_home() {
@@ -202,7 +202,7 @@ ws_write_pairing_request() {
     tmp="$file.tmp.$$"
 
     {
-        printf 'WORKSTATION LOCAL - CLIENT PAIRING REQUEST\n'
+        printf 'LOCAL WORKSTATION - CLIENT PAIRING REQUEST\n'
         printf 'Client computer: %s\n' "$client"
         printf 'Target host:     %s\n' "$host"
         printf 'User:            %s\n' "$user"

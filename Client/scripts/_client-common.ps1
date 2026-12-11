@@ -1,18 +1,18 @@
-# Shared helpers for the Workstation Local client kit.
+# Shared helpers for the Local Workstation client kit.
 # Dot-source from a script:  . "$PSScriptRoot\_client-common.ps1"
 
 $ErrorActionPreference = 'Stop'
 
 $script:PackageRoot  = Split-Path -Parent $PSScriptRoot
-$script:ConfigDir    = Join-Path $env:APPDATA 'WorkstationLocal'
+$script:ConfigDir    = Join-Path $env:APPDATA 'LocalWorkstation'
 $script:ConfigFile   = Join-Path $script:ConfigDir 'config.json'
-$script:ExchangeDir  = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Workstation-Local-Exchange'
-$script:DefaultAlias = 'workstation-local'
+$script:ExchangeDir  = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Local-Workstation-Exchange'
+$script:DefaultAlias = 'local-workstation'
 $script:DefaultUser  = 'aiagent'
-$script:DefaultKey   = Join-Path (Join-Path $HOME '.ssh') 'workstation_local_agent'
+$script:DefaultKey   = Join-Path (Join-Path $HOME '.ssh') 'local_workstation_agent'
 $script:SshConfig    = Join-Path (Join-Path $HOME '.ssh') 'config'
-$script:BeginMarker  = '# >>> Workstation Local >>>'
-$script:EndMarker    = '# <<< Workstation Local <<<'
+$script:BeginMarker  = '# >>> Local Workstation >>>'
+$script:EndMarker    = '# <<< Local Workstation <<<'
 
 function Write-Step {
     param([string]$Message)

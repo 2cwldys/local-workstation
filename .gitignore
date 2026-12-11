@@ -1,7 +1,7 @@
 # Runtime pairing files (machine names and public keys; never commit)
 PAIR-REQUEST*.txt
 HOST-INFO*.txt
-Workstation-Local-Exchange/
+Local-Workstation-Exchange/
 
 # Keys and certificates
 *.key

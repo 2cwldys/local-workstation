@@ -1,6 +1,6 @@
 # Linux client (barebones)
 
-This is a small Bash client for a **Windows host** running Workstation Local.
+This is a small Bash client for a **Windows host** running Local Workstation.
 It uses the same key-only SSH design as the Windows client, but it does not
 configure the host. It is for a trusted local network only; do not expose the
 host to the internet.
@@ -29,10 +29,10 @@ Replace the address with the host's IPv4 address from
 
 The setup:
 
-- generates an Ed25519 key at `~/.ssh/workstation_local_agent`
-- writes a managed `Host workstation-local` block to `~/.ssh/config`
-- saves the alias in `~/.config/workstation-local/alias`
-- writes `~/Workstation-Local-Exchange/PAIR-REQUEST.txt`
+- generates an Ed25519 key at `~/.ssh/local_workstation_agent`
+- writes a managed `Host local-workstation` block to `~/.ssh/config`
+- saves the alias in `~/.config/local-workstation/alias`
+- writes `~/Local-Workstation-Exchange/PAIR-REQUEST.txt`
 
 The key is generated locally. Only the **public** key goes into the pairing
 request; the private key never leaves this computer.
@@ -67,19 +67,19 @@ Optional flags:
   --host 192.168.1.50 \
   --user aiagent \
   --port 22 \
-  --alias workstation-local \
-  --key ~/.ssh/workstation_local_agent
+  --alias local-workstation \
+  --key ~/.ssh/local_workstation_agent
 ```
 
-The alias is saved in `~/.config/workstation-local/alias`, so `test.sh` and
+The alias is saved in `~/.config/local-workstation/alias`, so `test.sh` and
 `connect.sh` use it automatically. You can override it with `--alias`.
 
 ## Daily use
 
 ```bash
-ssh workstation-local "hostname; whoami"
-scp ./report.txt workstation-local:C:/Users/aiagent/workspace/
-scp workstation-local:C:/Users/aiagent/workspace/report.txt ./
+ssh local-workstation "hostname; whoami"
+scp ./report.txt local-workstation:C:/Users/aiagent/workspace/
+scp local-workstation:C:/Users/aiagent/workspace/report.txt ./
 ```
 
 ## Pairing
@@ -90,7 +90,7 @@ The pairing file contains only:
 - the host address and user
 - your **public** key
 
-The private key stays at `~/.ssh/workstation_local_agent` with mode `600`.
+The private key stays at `~/.ssh/local_workstation_agent` with mode `600`.
 The host pairing script also accepts a text file containing only the
 `ssh-ed25519 ...` line.
 
@@ -100,9 +100,9 @@ The host pairing script also accepts a text file containing only the
 |---|---|
 | `Permission denied (publickey)` | Run `Host\2-Pair-Client.cmd` on the host with the pairing file |
 | `Bad owner or permissions on ~/.ssh/config` | `chmod 600 ~/.ssh/config` |
-| `WARNING: UNPROTECTED PRIVATE KEY FILE` | `chmod 600 ~/.ssh/workstation_local_agent` |
+| `WARNING: UNPROTECTED PRIVATE KEY FILE` | `chmod 600 ~/.ssh/local_workstation_agent` |
 | `bash: /usr/bin/env: 'bash\r'` | The script has Windows CRLF; on Linux run `sed -i 's/\r$//' Client/unix/*.sh` (on macOS use `sed -i ''`) |
-| `Host workstation-local` not found | Run `setup.sh` again, or check `~/.ssh/config` |
+| `Host local-workstation` not found | Run `setup.sh` again, or check `~/.ssh/config` |
 | `Connection timed out` | Check the host address, the `LocalSubnet` firewall rule, and `sshd` |
 | `Could not resolve hostname` | Use the IPv4 address instead of a name |
 

@@ -6,14 +6,14 @@ On a **Windows client**:
 
 ```powershell
 Test-NetConnection <host-address> -Port 22
-ssh -vvv workstation-local "hostname"
+ssh -vvv local-workstation "hostname"
 ```
 
 On a **Linux client**, the Bash test does the same checks:
 
 ```bash
 ./Client/unix/test.sh
-ssh -vvv workstation-local "hostname"
+ssh -vvv local-workstation "hostname"
 ```
 
 `TcpTestSucceeded : True` (or a passing TCP check) means the network path and
@@ -25,10 +25,10 @@ On the **host**, in an elevated PowerShell window:
 ```powershell
 Get-Service sshd
 Get-NetTCPConnection -LocalPort 22 -State Listen
-Get-NetFirewallRule -DisplayName 'Workstation Local SSH' |
+Get-NetFirewallRule -DisplayName 'Local Workstation SSH' |
     Format-List DisplayName, Enabled, Profile, Direction, Action
 Get-NetFirewallAddressFilter -AssociatedNetFirewallRule (
-    Get-NetFirewallRule -DisplayName 'Workstation Local SSH'
+    Get-NetFirewallRule -DisplayName 'Local Workstation SSH'
 ) | Format-List RemoteAddress
 ```
 
@@ -39,10 +39,10 @@ Get-NetFirewallAddressFilter -AssociatedNetFirewallRule (
 | `Connection refused` | `sshd` is stopped, or the port is wrong | `Start-Service sshd`; check the `Port` in `sshd_config` |
 | `Connection timed out` | Wrong address, firewall, or a different subnet | Run `Test-NetConnection`; confirm both PCs are on the same subnet; check the rule's `RemoteAddress` |
 | `Permission denied (publickey)` | Key not paired, wrong user, or wrong key file | Re-run `Host\2-Pair-Client.cmd`; inspect `authorized_keys`; run `ssh -vvv` |
-| `UNPROTECTED PRIVATE KEY FILE` | The key is readable by other accounts | Windows: client menu **7**, or `icacls` on the key. Linux: `chmod 600 ~/.ssh/workstation_local_agent` |
+| `UNPROTECTED PRIVATE KEY FILE` | The key is readable by other accounts | Windows: client menu **7**, or `icacls` on the key. Linux: `chmod 600 ~/.ssh/local_workstation_agent` |
 | `Bad owner or permissions on ~/.ssh/config` | Linux SSH config is group- or world-writable | `chmod 600 ~/.ssh/config` |
 | `Host key verification failed` | The host was reinstalled or its host key changed | Verify the host, then `ssh-keygen -R <host-address>` and reconnect |
-| `Could not resolve hostname workstation-local` | The managed SSH block is missing | Re-run `Client\1-Setup-Client.cmd` or `Client/unix/setup.sh` |
+| `Could not resolve hostname local-workstation` | The managed SSH block is missing | Re-run `Client\1-Setup-Client.cmd` or `Client/unix/setup.sh` |
 | `The term 'ssh' is not recognized` | Windows OpenSSH Client is missing | Install **OpenSSH Client** in Optional Features, then reopen the terminal |
 | `ssh-keygen: command not found` | Linux OpenSSH client package is incomplete | Install the OpenSSH client package for your distribution |
 | `bash: /usr/bin/env: 'bash\r'` | The Linux scripts were checked out with Windows CRLF | Run `sed -i 's/\r$//' Client/unix/*.sh` or re-checkout with LF |
@@ -62,7 +62,7 @@ Get-NetFirewallAddressFilter -AssociatedNetFirewallRule (
 The setup normally does this for you. If SSH still complains:
 
 ```powershell
-$key = "$HOME\.ssh\workstation_local_agent"
+$key = "$HOME\.ssh\local_workstation_agent"
 icacls $key /inheritance:r /grant:r "$($env:USERDOMAIN)\$($env:USERNAME):(F)" "SYSTEM:(F)" "BUILTIN\Administrators:(F)"
 ```
 
@@ -76,8 +76,8 @@ On Linux:
 
 ```bash
 chmod 700 ~/.ssh
-chmod 600 ~/.ssh/config ~/.ssh/workstation_local_agent
-chmod 644 ~/.ssh/workstation_local_agent.pub
+chmod 600 ~/.ssh/config ~/.ssh/local_workstation_agent
+chmod 644 ~/.ssh/local_workstation_agent.pub
 ```
 
 ## Check the effective SSH server configuration
@@ -107,7 +107,7 @@ host key can mean a rebuild, or it can mean an impersonation attempt.
 
 ```powershell
 ssh-keygen -R <host-address>
-ssh workstation-local "hostname"
+ssh local-workstation "hostname"
 ```
 
 Compare the new fingerprint with the host's key:
@@ -131,7 +131,7 @@ If file logging is enabled, also check
 Client:
 
 ```powershell
-ssh -vvv workstation-local "hostname"
+ssh -vvv local-workstation "hostname"
 ```
 
 Verbose output shows which key was offered and why authentication failed. It
@@ -144,8 +144,8 @@ can also contain your user name and paths; redact it before sharing.
 3. To start over with a new key, remove the key and re-run setup:
 
    ```powershell
-   Remove-Item "$HOME\.ssh\workstation_local_agent" -Force
-   Remove-Item "$HOME\.ssh\workstation_local_agent.pub" -Force
+   Remove-Item "$HOME\.ssh\local_workstation_agent" -Force
+   Remove-Item "$HOME\.ssh\local_workstation_agent.pub" -Force
    ```
 
    Then pair the new public key on the host.
@@ -154,7 +154,7 @@ On Linux, re-run `Client/unix/setup.sh --host <address>` to repair the config,
 or remove the key and run it again to generate a new one:
 
 ```bash
-rm -f ~/.ssh/workstation_local_agent ~/.ssh/workstation_local_agent.pub
+rm -f ~/.ssh/local_workstation_agent ~/.ssh/local_workstation_agent.pub
 ./Client/unix/setup.sh --host <address>
 ```
 
@@ -174,7 +174,7 @@ Collect, then redact:
 - Windows version and build on the host, and the client OS and version.
 - The output of `Test-NetConnection <host> -Port 22`, or
   `./Client/unix/test.sh` on Linux.
-- The output of `ssh -vvv workstation-local "hostname"` (remove user names and
+- The output of `ssh -vvv local-workstation "hostname"` (remove user names and
   paths if you prefer).
 - `Get-Service sshd` and the firewall rule output.
 - The exact error text.

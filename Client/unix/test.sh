@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Workstation Local - Linux client link test.
+# Local Workstation - Linux client link test.
 set -uo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -13,7 +13,7 @@ Checks the managed SSH config, private key, TCP port, key login, and the
 remote workspace.
 
 Options:
-  --alias NAME      SSH alias to test (default: saved alias or workstation-local)
+  --alias NAME      SSH alias to test (default: saved alias or local-workstation)
   -h, --help        Show this help
 EOF
 }

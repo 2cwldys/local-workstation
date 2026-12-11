@@ -8,7 +8,7 @@ param(
 
 Write-Host ''
 Write-Host '============================================================' -ForegroundColor Cyan
-Write-Host ' Workstation Local - host information' -ForegroundColor Cyan
+Write-Host ' Local Workstation - host information' -ForegroundColor Cyan
 Write-Host '============================================================' -ForegroundColor Cyan
 
 $primaryIp = Get-PrimaryIPv4
@@ -47,7 +47,7 @@ Write-Host "Password auth : $(if ($passwordAuth) { $passwordAuth } else { 'defau
 
 if ($WriteFile) {
     $infoLines = @(
-        'WORKSTATION LOCAL - HOST INFORMATION'
+        'LOCAL WORKSTATION - HOST INFORMATION'
         ('Generated: ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
         ('Computer name: ' + $env:COMPUTERNAME)
         ('SSH user: ' + $script:AgentUser)

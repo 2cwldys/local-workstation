@@ -24,7 +24,7 @@ function Invoke-MenuScript {
 function Show-Menu {
     Write-Host ''
     Write-Host '============================================================' -ForegroundColor Cyan
-    Write-Host ' Workstation Local' -ForegroundColor Cyan
+    Write-Host ' Local Workstation' -ForegroundColor Cyan
     Write-Host " Target: $($config.Target) as $($config.User) (Host $($config.Alias))" -ForegroundColor DarkGray
     Write-Host '============================================================' -ForegroundColor Cyan
     Write-Host '  1  Test the connection'

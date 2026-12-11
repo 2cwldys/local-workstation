@@ -8,7 +8,7 @@ if (-not (Test-IsAdmin)) { Restart-Elevated -ScriptPath $PSCommandPath -Paramete
 
 Write-Host ''
 Write-Host '============================================================' -ForegroundColor Cyan
-Write-Host ' Workstation Local - harden SSH' -ForegroundColor Cyan
+Write-Host ' Local Workstation - harden SSH' -ForegroundColor Cyan
 Write-Host '============================================================' -ForegroundColor Cyan
 
 $keyFile = Join-Path (Join-Path $script:AgentHome '.ssh') 'authorized_keys'

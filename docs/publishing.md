@@ -25,7 +25,7 @@ protect a file that was committed before the rule existed, so check
 ## 2. Create the local repository
 
 ```powershell
-cd Workstation-Local
+cd Local-Workstation
 git init
 git add .
 git status --short
@@ -49,7 +49,7 @@ git config user.email "you@example.com"
 Commit:
 
 ```powershell
-git commit -m "Initial release: Workstation Local 1.1.0"
+git commit -m "Initial release: Local Workstation 1.2.0"
 ```
 
 ## 3. Create the GitHub repository
@@ -57,14 +57,14 @@ git commit -m "Initial release: Workstation Local 1.1.0"
 ### Option A: GitHub website
 
 1. Go to <https://github.com/new>.
-2. Name it `workstation-local` (or your preferred name).
+2. Name it `local-workstation` (or your preferred name).
 3. Choose **Public**.
 4. Do **not** add a README, `.gitignore`, or license; this repository already
    has them.
 5. Create the repository, then connect and push:
 
    ```powershell
-   git remote add origin https://github.com/<your-account>/workstation-local.git
+   git remote add origin https://github.com/<your-account>/local-workstation.git
    git push -u origin main
    ```
 
@@ -80,7 +80,7 @@ Authenticate and create the repository:
 
 ```powershell
 gh auth login
-gh repo create workstation-local --public --source . --remote origin --push `
+gh repo create local-workstation --public --source . --remote origin --push `
   --description "A local-only Windows PC-to-PC agent workstation over SSH, with Windows and Linux clients. No cloud, no port forwarding."
 ```
 
@@ -104,20 +104,20 @@ in the repository sidebar.
 ## 5. Publish a release
 
 ```powershell
-git tag -a v1.1.0 -m "Workstation Local 1.1.0"
-git push origin v1.1.0
+git tag -a v1.2.0 -m "Local Workstation 1.2.0"
+git push origin v1.2.0
 ```
 
-Then open **Releases** → **Draft a new release**, choose `v1.1.0`, and copy the
-1.1.0 section from [`CHANGELOG.md`](../CHANGELOG.md). GitHub also offers a
+Then open **Releases** → **Draft a new release**, choose `v1.2.0`, and copy the
+1.2.0 section from [`CHANGELOG.md`](../CHANGELOG.md). GitHub also offers a
 source ZIP automatically.
 
 For a local distribution ZIP, build it from tracked files so runtime pairing
 data cannot sneak in:
 
 ```powershell
-git archive --format=zip --prefix=Workstation-Local-1.1.0/ `
-    -o ..\Workstation-Local-1.1.0.zip HEAD
+git archive --format=zip --prefix=Local-Workstation-1.2.0/ `
+    -o ..\Local-Workstation-1.2.0.zip HEAD
 ```
 
 Attach that ZIP only after checking its contents. Never attach a ZIP that
@@ -127,7 +127,7 @@ contains generated pairing files or a private key.
 
 ```powershell
 git ls-files |
-    Select-String -Pattern 'PAIR-REQUEST|HOST-INFO|config\.json|\.pub$|id_rsa|id_ed25519|workstation_local_agent'
+    Select-String -Pattern 'PAIR-REQUEST|HOST-INFO|config\.json|\.pub$|id_rsa|id_ed25519|local_workstation_agent'
 ```
 
 Only expected source and documentation paths should appear. Then clone the
@@ -165,7 +165,7 @@ For a higher-assurance release:
 
 ```powershell
 git config commit.gpgsign true
-git tag -s v1.1.0 -m "Workstation Local 1.1.0"
+git tag -s v1.2.0 -m "Local Workstation 1.2.0"
 ```
 
 Publish the public signing key with your GitHub account and document the

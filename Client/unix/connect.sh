@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Workstation Local - Linux client menu.
+# Local Workstation - Linux client menu.
 set -uo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -13,7 +13,7 @@ Opens a small menu for an SSH shell, remote command, file copy, link test, and
 public-key display.
 
 Options:
-  --alias NAME      SSH alias to use (default: saved alias or workstation-local)
+  --alias NAME      SSH alias to use (default: saved alias or local-workstation)
   -h, --help        Show this help
 EOF
 }
@@ -63,7 +63,7 @@ pause() {
 
 show_menu() {
     printf '\n============================================================\n'
-    printf ' Workstation Local - Linux client\n'
+    printf ' Local Workstation - Linux client\n'
     printf ' Target: %s as %s (Host %s)\n' "${HOST:-$ALIAS}" "$USER_NAME" "$ALIAS"
     printf '============================================================\n'
     printf '  1  Open an SSH shell\n'

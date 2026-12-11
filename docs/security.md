@@ -2,7 +2,7 @@
 
 ## Scope
 
-Workstation Local is a **local-only** tool for a trusted home or office LAN. It
+Local Workstation is a **local-only** tool for a trusted home or office LAN. It
 is not designed for internet exposure, multi-tenant hosting, or an untrusted
 network. The default firewall rule is scoped to `LocalSubnet`, and no router
 port forwarding is created. If you extend the network with a VPN, treat that
@@ -16,8 +16,8 @@ host-authorization rules apply to both.
 | Asset | Where it lives | Why it matters |
 |---|---|---|
 | Host data | Host disks and user profiles | The agent can read what a standard user can read |
-| Windows client private key | `%USERPROFILE%\.ssh\workstation_local_agent` | Anyone with it can log in as `aiagent` until revoked |
-| Linux client private key | `~/.ssh/workstation_local_agent` | Anyone with it can log in as `aiagent` until revoked |
+| Windows client private key | `%USERPROFILE%\.ssh\local_workstation_agent` | Anyone with it can log in as `aiagent` until revoked |
+| Linux client private key | `~/.ssh/local_workstation_agent` | Anyone with it can log in as `aiagent` until revoked |
 | Host public key | `C:\Users\aiagent\.ssh\authorized_keys` | Defines which clients are trusted |
 | `aiagent` password | Local SAM database | Used for local console logon; SSH uses the key |
 | SSH configuration | `C:\ProgramData\ssh\sshd_config` | Controls authentication and session behavior |
@@ -81,10 +81,10 @@ Run these on the host in an elevated PowerShell window:
 ```powershell
 Get-Service sshd | Format-List Name, Status, StartType
 Get-NetTCPConnection -LocalPort 22 -State Listen
-Get-NetFirewallRule -DisplayName 'Workstation Local SSH' |
+Get-NetFirewallRule -DisplayName 'Local Workstation SSH' |
     Format-List DisplayName, Enabled, Profile, Direction, Action
 Get-NetFirewallAddressFilter -AssociatedNetFirewallRule (
-    Get-NetFirewallRule -DisplayName 'Workstation Local SSH'
+    Get-NetFirewallRule -DisplayName 'Local Workstation SSH'
 ) | Format-List RemoteAddress
 Get-LocalUser -Name aiagent | Format-List Name, Enabled, PasswordLastSet
 Get-LocalGroupMember -Group Administrators
@@ -105,7 +105,7 @@ MaxAuthTries 3
 From the client, a non-interactive login proves the key path:
 
 ```powershell
-ssh -o BatchMode=yes workstation-local "hostname; whoami"
+ssh -o BatchMode=yes local-workstation "hostname; whoami"
 ```
 
 It should print the host name and `host\aiagent` without any prompt. The same
@@ -113,7 +113,7 @@ command works on Linux, where the alias lives in `~/.ssh/config`. On Linux,
 also confirm the key is not group- or world-readable:
 
 ```bash
-stat -c '%a %n' ~/.ssh/workstation_local_agent
+stat -c '%a %n' ~/.ssh/local_workstation_agent
 ```
 
 The expected mode is `600`.
@@ -149,14 +149,14 @@ The expected mode is `600`.
    Windows:
 
    ```powershell
-   Remove-Item "$HOME\.ssh\workstation_local_agent" -Force
-   Remove-Item "$HOME\.ssh\workstation_local_agent.pub" -Force
+   Remove-Item "$HOME\.ssh\local_workstation_agent" -Force
+   Remove-Item "$HOME\.ssh\local_workstation_agent.pub" -Force
    ```
 
    Linux:
 
    ```bash
-   rm -f ~/.ssh/workstation_local_agent ~/.ssh/workstation_local_agent.pub
+   rm -f ~/.ssh/local_workstation_agent ~/.ssh/local_workstation_agent.pub
    ```
 
 ## Key rotation
@@ -187,7 +187,7 @@ If file logging is enabled, also check
 On the client, use verbose SSH for a failed login:
 
 ```powershell
-ssh -vvv workstation-local "hostname"
+ssh -vvv local-workstation "hostname"
 ```
 
 Logs and screenshots can contain host names, IP addresses, and public keys.

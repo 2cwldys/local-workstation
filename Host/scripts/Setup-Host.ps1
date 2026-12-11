@@ -9,7 +9,7 @@ if (-not (Test-IsAdmin)) { Restart-Elevated -ScriptPath $PSCommandPath -Paramete
 
 Write-Host ''
 Write-Host '============================================================' -ForegroundColor Cyan
-Write-Host ' Workstation Local - host setup' -ForegroundColor Cyan
+Write-Host ' Local Workstation - host setup' -ForegroundColor Cyan
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host ' This PC will accept SSH connections from the local network.' -ForegroundColor DarkGray
 
@@ -157,7 +157,7 @@ Write-Step 'Host information'
 $primaryIp = Get-PrimaryIPv4
 $allIps = @(Get-AllIPv4)
 $infoLines = @(
-    'WORKSTATION LOCAL - HOST INFORMATION'
+    'LOCAL WORKSTATION - HOST INFORMATION'
     ('Generated: ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
     ('Computer name: ' + $env:COMPUTERNAME)
     ('SSH user: ' + $script:AgentUser)

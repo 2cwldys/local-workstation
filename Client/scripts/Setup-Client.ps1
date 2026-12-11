@@ -12,7 +12,7 @@ param(
 
 Write-Host ''
 Write-Host '============================================================' -ForegroundColor Cyan
-Write-Host ' Workstation Local - client setup' -ForegroundColor Cyan
+Write-Host ' Local Workstation - client setup' -ForegroundColor Cyan
 Write-Host '============================================================' -ForegroundColor Cyan
 
 $config = Get-ClientConfig
@@ -69,7 +69,7 @@ New-Item -ItemType Directory -Path $keyDir -Force | Out-Null
 
 if (-not (Test-Path -LiteralPath $KeyPath)) {
     try {
-        $generated = New-AgentKey -KeyPath $KeyPath -Comment "$User@workstation-local"
+        $generated = New-AgentKey -KeyPath $KeyPath -Comment "$User@local-workstation"
     } catch {
         Write-Fail $_.Exception.Message
         exit 1
@@ -106,7 +106,7 @@ $pub = (Get-Content -LiteralPath $pubPath -Raw).Trim()
 
 Write-Step 'Pairing request'
 $requestText = @"
-WORKSTATION LOCAL - CLIENT PAIRING REQUEST
+LOCAL WORKSTATION - CLIENT PAIRING REQUEST
 Client computer: $env:COMPUTERNAME
 Target host:     $Target
 User:            $User

@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here.
 
+## 1.2.0 - 2026-12-11
+
+- Renamed the project to Local Workstation across the scripts, documentation,
+  artwork, and release artifacts.
+- Renamed the SSH alias to `local-workstation`, the client key to
+  `local_workstation_agent`, the exchange folder to
+  `Local-Workstation-Exchange`, and the saved state folders to
+  `LocalWorkstation` and `local-workstation`.
+- Renamed the host firewall rule to `Local Workstation SSH` and updated the
+  pairing labels.
+- Existing 1.1.0 hosts should re-run host setup to apply the new firewall rule
+  name. Existing clients must remove the previous managed SSH block, re-run
+  setup, and re-pair to use the new alias and key path.
+
 ## 1.1.0 - 2026-12-09
 
 - Added a barebones Linux client in `Client/unix`: key generation, managed
@@ -24,7 +38,7 @@ Initial public release.
 - Host kit: OpenSSH Server installation, `aiagent` standard account, workspace
   and logs, `LocalSubnet`-scoped firewall rule, host information file, and
   readiness checks.
-- Client kit: Ed25519 key generation, managed `workstation-local` SSH alias,
+- Client kit: Ed25519 key generation, managed `local-workstation` SSH alias,
   pairing request, end-to-end connection test, interactive menu, key
   permission repair, and public-key display.
 - Pairing: public-key handoff through a desktop exchange folder; no cloud

@@ -1,14 +1,14 @@
-# Shared helpers for the Workstation Local host kit.
+# Shared helpers for the Local Workstation host kit.
 # Dot-source from a script:  . "$PSScriptRoot\_host-common.ps1"
 
 $ErrorActionPreference = 'Stop'
 
 $script:AgentUser      = 'aiagent'
 $script:AgentHome      = Join-Path (Join-Path $env:SystemDrive 'Users') $script:AgentUser
-$script:ExchangeDir    = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Workstation-Local-Exchange'
+$script:ExchangeDir    = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Local-Workstation-Exchange'
 $script:SshdConfig     = Join-Path $env:ProgramData 'ssh\sshd_config'
-$script:ProgramDataDir = Join-Path $env:ProgramData 'WorkstationLocal'
-$script:FirewallRule   = 'Workstation Local SSH'
+$script:ProgramDataDir = Join-Path $env:ProgramData 'LocalWorkstation'
+$script:FirewallRule   = 'Local Workstation SSH'
 
 function Write-Step {
     param([string]$Message)

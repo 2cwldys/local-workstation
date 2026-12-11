@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Workstation Local - Linux client setup.
+# Local Workstation - Linux client setup.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -16,8 +16,8 @@ Options:
   --host HOST       Host PC name or IPv4 address
   --user USER       SSH user on the host (default: aiagent)
   --port PORT       SSH port (default: 22)
-  --key PATH        Private key path (default: ~/.ssh/workstation_local_agent)
-  --alias NAME      SSH alias (default: workstation-local)
+  --key PATH        Private key path (default: ~/.ssh/local_workstation_agent)
+  --alias NAME      SSH alias (default: local-workstation)
   -h, --help        Show this help
 
 Examples:
@@ -132,7 +132,7 @@ chmod 700 "$KEY_DIR" 2>/dev/null || true
 
 ws_say 'SSH key'
 if [ ! -f "$KEY" ]; then
-    if ! ssh-keygen -t ed25519 -a 100 -f "$KEY" -C "$USER_NAME@workstation-local" -N "" -q; then
+    if ! ssh-keygen -t ed25519 -a 100 -f "$KEY" -C "$USER_NAME@local-workstation" -N "" -q; then
         ws_die "Key generation failed."
     fi
     ws_ok "Generated a new ed25519 key: $KEY"

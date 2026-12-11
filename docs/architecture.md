@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Workstation Local gives a client PC a shell and file-transfer path to a Windows
+Local Workstation gives a client PC a shell and file-transfer path to a Windows
 PC (`host`) over a trusted local network. The client can run Windows or Linux.
 It is deliberately small: OpenSSH, one standard local account, one inbound
 port, and no cloud component.
@@ -36,9 +36,9 @@ A Linux client replaces the PowerShell client pieces with
 `Client/unix/setup.sh`, `test.sh`, and `connect.sh`. The host pieces and the
 SSH protocol are unchanged.
 
-The desktop folder `Workstation-Local-Exchange` is the handoff point for the
+The desktop folder `Local-Workstation-Exchange` is the handoff point for the
 pairing request and host information. The Linux client uses
-`~/Workstation-Local-Exchange` instead. Neither is a network share by default;
+`~/Local-Workstation-Exchange` instead. Neither is a network share by default;
 move the file however you prefer (USB, an existing share, or a chat message).
 Only public keys and addresses belong in it.
 
@@ -54,10 +54,10 @@ Only public keys and addresses belong in it.
 | Workspace | `C:\Users\aiagent\workspace` |
 | Logs | `C:\Users\aiagent\logs` |
 | Authorized keys | `C:\Users\aiagent\.ssh\authorized_keys` |
-| Firewall rule | `Workstation Local SSH`: TCP 22 inbound, `LocalSubnet` only, all profiles |
+| Firewall rule | `Local Workstation SSH`: TCP 22 inbound, `LocalSubnet` only, all profiles |
 | SSH config | `C:\ProgramData\ssh\sshd_config` |
-| Host info | `Desktop\Workstation-Local-Exchange\HOST-INFO.txt` (timestamped fallback) |
-| Reports | `C:\ProgramData\WorkstationLocal\host-report-*.txt` |
+| Host info | `Desktop\Local-Workstation-Exchange\HOST-INFO.txt` (timestamped fallback) |
+| Reports | `C:\ProgramData\LocalWorkstation\host-report-*.txt` |
 
 `Setup-Host.ps1` disables the broad built-in OpenSSH firewall rules and adds
 the scoped rule. It also grants the agent account full control of its own
@@ -69,26 +69,26 @@ the scoped rule. It also grants the agent account full control of its own
 
 | Piece | Detail |
 |---|---|
-| Private key | `%USERPROFILE%\.ssh\workstation_local_agent` |
+| Private key | `%USERPROFILE%\.ssh\local_workstation_agent` |
 | Public key | Same path with `.pub` |
 | SSH config | Managed block in `%USERPROFILE%\.ssh\config` |
-| Alias | `workstation-local` |
-| Saved state | `%APPDATA%\WorkstationLocal\config.json` |
-| Pairing request | `Desktop\Workstation-Local-Exchange\PAIR-REQUEST.txt` (timestamped fallback) |
+| Alias | `local-workstation` |
+| Saved state | `%APPDATA%\LocalWorkstation\config.json` |
+| Pairing request | `Desktop\Local-Workstation-Exchange\PAIR-REQUEST.txt` (timestamped fallback) |
 
 ### Linux client
 
 | Piece | Detail |
 |---|---|
-| Private key | `~/.ssh/workstation_local_agent` |
+| Private key | `~/.ssh/local_workstation_agent` |
 | Public key | Same path with `.pub` |
 | SSH config | Managed block in `~/.ssh/config` |
-| Alias | `workstation-local` |
-| Saved state | `~/.config/workstation-local/alias` |
-| Pairing request | `~/Workstation-Local-Exchange/PAIR-REQUEST.txt` |
+| Alias | `local-workstation` |
+| Saved state | `~/.config/local-workstation/alias` |
+| Pairing request | `~/Local-Workstation-Exchange/PAIR-REQUEST.txt` |
 
-The managed block is delimited by `# >>> Workstation Local >>>` and
-`# <<< Workstation Local <<<`. Re-running setup replaces only that block and
+The managed block is delimited by `# >>> Local Workstation >>>` and
+`# <<< Local Workstation <<<`. Re-running setup replaces only that block and
 backs up the previous config first. Both clients generate their own key; the
 pairing request contains only the public key.
 
@@ -109,7 +109,7 @@ sequenceDiagram
 
     Admin->>Client: Client\1-Setup-Client.cmd (or Client/unix/setup.sh)
     Client->>Client: Generate Ed25519 key
-    Client->>Client: Write workstation-local SSH block
+    Client->>Client: Write local-workstation SSH block
     Client-->>Admin: PAIR-REQUEST (public key)
 
     Admin->>Host: Host\2-Pair-Client.cmd
@@ -126,9 +126,9 @@ sequenceDiagram
 
 ## Runtime flow
 
-1. The client resolves the `workstation-local` alias from its SSH config.
+1. The client resolves the `local-workstation` alias from its SSH config.
 2. It opens TCP 22 to the host address.
-3. Windows Firewall evaluates the `Workstation Local SSH` rule and the
+3. Windows Firewall evaluates the `Local Workstation SSH` rule and the
    `LocalSubnet` scope. This is the local-only boundary.
 4. `sshd` accepts the connection and offers public-key authentication.
 5. The client signs the challenge with its private key.
@@ -199,7 +199,7 @@ not a secret. The approval step is the trust boundary.
 | Firewall rule missing | Timeout | Rerun `Host\1-Setup-Host.cmd` |
 | Key removed | `Permission denied (publickey)` | Pair the client again |
 | Config block removed | Alias unknown | Rerun `Client\1-Setup-Client.cmd` or `Client/unix/setup.sh` |
-| Linux key permissions too open | `UNPROTECTED PRIVATE KEY FILE` | `chmod 600 ~/.ssh/workstation_local_agent` |
+| Linux key permissions too open | `UNPROTECTED PRIVATE KEY FILE` | `chmod 600 ~/.ssh/local_workstation_agent` |
 | Host key changed | SSH warns about identification | Verify the host, then `ssh-keygen -R <address>` |
 | Agent account locked | Login fails | `Unlock-LocalUser -Name aiagent` as admin |
 

@@ -51,7 +51,7 @@ Out of scope:
 - Keep `aiagent` a standard user.
 - Do not port-forward TCP 22 on the router. This project is local-only.
 - Use disk encryption on the client that holds the private key.
-- On Linux, confirm `~/.ssh/workstation_local_agent` is mode `600`.
+- On Linux, confirm `~/.ssh/local_workstation_agent` is mode `600`.
 - Review `C:\Users\aiagent\.ssh\authorized_keys` periodically.
 - Keep the host and client operating systems and OpenSSH updated.
 

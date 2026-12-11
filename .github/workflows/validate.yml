@@ -93,7 +93,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export HOME="$RUNNER_TEMP/workstation-local-home"
+          export HOME="$RUNNER_TEMP/local-workstation-home"
           export WS_SSH_CONFIG="$HOME/.ssh/config"
           mkdir -p "$HOME"
           chmod +x Client/unix/*.sh
@@ -103,9 +103,9 @@ jobs:
 
           grep -q '^Host workflow-test$' "$HOME/.ssh/config"
           test "$(grep -c '^Host workflow-test$' "$HOME/.ssh/config")" = "1"
-          test -f "$HOME/Workstation-Local-Exchange/PAIR-REQUEST.txt"
-          grep -q '^ssh-ed25519 ' "$HOME/Workstation-Local-Exchange/PAIR-REQUEST.txt"
-          test "$(stat -c '%a' "$HOME/.ssh/workstation_local_agent")" = "600"
+          test -f "$HOME/Local-Workstation-Exchange/PAIR-REQUEST.txt"
+          grep -q '^ssh-ed25519 ' "$HOME/Local-Workstation-Exchange/PAIR-REQUEST.txt"
+          test "$(stat -c '%a' "$HOME/.ssh/local_workstation_agent")" = "600"
 
           set +e
           ./Client/unix/test.sh --alias workflow-test >"$RUNNER_TEMP/test.out" 2>&1

@@ -5,7 +5,7 @@ sides of the link and test again.
 
 ## Change the SSH alias
 
-The alias is what you type after `ssh`. The default is `workstation-local`.
+The alias is what you type after `ssh`. The default is `local-workstation`.
 
 1. Edit `Client\scripts\_client-common.ps1`:
 
@@ -16,7 +16,7 @@ The alias is what you type after `ssh`. The default is `workstation-local`.
 2. Delete the saved client state so the new default is used:
 
    ```powershell
-   Remove-Item "$env:APPDATA\WorkstationLocal\config.json" -Force
+   Remove-Item "$env:APPDATA\LocalWorkstation\config.json" -Force
    ```
 
 3. Re-run `Client\1-Setup-Client.cmd`. It replaces the managed block in
@@ -75,8 +75,8 @@ Port 2222
 Recreate the firewall rule for the new port:
 
 ```powershell
-Remove-NetFirewallRule -DisplayName 'Workstation Local SSH'
-New-NetFirewallRule -DisplayName 'Workstation Local SSH' `
+Remove-NetFirewallRule -DisplayName 'Local Workstation SSH'
+New-NetFirewallRule -DisplayName 'Local Workstation SSH' `
     -Direction Inbound -Action Allow -Protocol TCP -LocalPort 2222 `
     -RemoteAddress LocalSubnet -Profile Any | Out-Null
 Restart-Service sshd
@@ -112,7 +112,7 @@ Then re-run host setup. Confirm with:
 
 ```powershell
 Get-NetFirewallAddressFilter -AssociatedNetFirewallRule (
-    Get-NetFirewallRule -DisplayName 'Workstation Local SSH'
+    Get-NetFirewallRule -DisplayName 'Local Workstation SSH'
 ) | Format-List RemoteAddress
 ```
 
@@ -126,7 +126,7 @@ Repeat the client setup on each PC, then pair each request file:
 1. On a Windows client, run `Client\1-Setup-Client.cmd` and enter the host
    address. On Linux, run `Client/unix/setup.sh --host <address>`.
 2. Move the newest `PAIR-REQUEST*.txt` to the host (Windows) or use the
-   printed `~/Workstation-Local-Exchange/PAIR-REQUEST.txt` (Linux).
+   printed `~/Local-Workstation-Exchange/PAIR-REQUEST.txt` (Linux).
 3. On the host, run `Host\2-Pair-Client.cmd` and select the file, or pass the
    public key with `-PublicKey`.
 4. Test the new client with `Client\2-Test-Connection.cmd` or
@@ -156,7 +156,7 @@ If the folder is a network share, update both the NTFS permissions and the
 share permissions. Test with:
 
 ```powershell
-ssh workstation-local "New-Item D:\Shared\agent-test.txt -ItemType File"
+ssh local-workstation "New-Item D:\Shared\agent-test.txt -ItemType File"
 ```
 
 Do not add `aiagent` to Administrators to solve a permission problem. Grant the
@@ -184,10 +184,10 @@ In an elevated PowerShell window:
 ```powershell
 Stop-Service sshd
 Set-Service sshd -StartupType Disabled
-Remove-NetFirewallRule -DisplayName 'Workstation Local SSH'
+Remove-NetFirewallRule -DisplayName 'Local Workstation SSH'
 Remove-LocalUser -Name aiagent
 Remove-Item 'C:\Users\aiagent' -Recurse -Force
-Remove-Item 'C:\ProgramData\WorkstationLocal' -Recurse -Force
+Remove-Item 'C:\ProgramData\LocalWorkstation' -Recurse -Force
 ```
 
 If this machine does not need OpenSSH Server for anything else, remove the
@@ -210,14 +210,14 @@ account, but the profile folder may need the explicit removal above.
 ### Client
 
 1. Open `%USERPROFILE%\.ssh\config` and delete the block between
-   `# >>> Workstation Local >>>` and `# <<< Workstation Local <<<`.
+   `# >>> Local Workstation >>>` and `# <<< Local Workstation <<<`.
 2. Remove the key and local state:
 
    ```powershell
-   Remove-Item "$HOME\.ssh\workstation_local_agent" -Force
-   Remove-Item "$HOME\.ssh\workstation_local_agent.pub" -Force
-   Remove-Item "$env:APPDATA\WorkstationLocal" -Recurse -Force
-   Remove-Item "$([Environment]::GetFolderPath('Desktop'))\Workstation-Local-Exchange" -Recurse -Force
+   Remove-Item "$HOME\.ssh\local_workstation_agent" -Force
+   Remove-Item "$HOME\.ssh\local_workstation_agent.pub" -Force
+   Remove-Item "$env:APPDATA\LocalWorkstation" -Recurse -Force
+   Remove-Item "$([Environment]::GetFolderPath('Desktop'))\Local-Workstation-Exchange" -Recurse -Force
    ```
 
 3. Remove the matching public key from the host's `authorized_keys` (see
@@ -227,19 +227,19 @@ On Linux:
 
 ```bash
 # Delete only the managed block, or remove the whole file if you own it.
-rm -f ~/.ssh/workstation_local_agent ~/.ssh/workstation_local_agent.pub
-rm -rf ~/.config/workstation-local ~/Workstation-Local-Exchange
+rm -f ~/.ssh/local_workstation_agent ~/.ssh/local_workstation_agent.pub
+rm -rf ~/.config/local-workstation ~/Local-Workstation-Exchange
 ```
 
 Then edit `~/.ssh/config` and delete the block between
-`# >>> Workstation Local >>>` and `# <<< Workstation Local <<<`, and remove the
+`# >>> Local Workstation >>>` and `# <<< Local Workstation <<<`, and remove the
 matching public key from the host.
 
 ## Rebrand the project
 
 If you fork and rename it:
 
-1. Replace `Workstation Local` and `workstation-local` consistently in the
+1. Replace `Local Workstation` and `local-workstation` consistently in the
    scripts (including `Client/unix`), README, docs, and artwork.
 2. Keep the SSH config markers unique so they do not collide with other tools.
 3. Update the copyright line in `LICENSE` if you publish your fork.

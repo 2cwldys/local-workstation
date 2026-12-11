@@ -29,7 +29,7 @@ Write-Host ''
 
 if ($config.Target) {
     $requestText = @"
-WORKSTATION LOCAL - CLIENT PAIRING REQUEST
+LOCAL WORKSTATION - CLIENT PAIRING REQUEST
 Client computer: $env:COMPUTERNAME
 Target host:     $($config.Target)
 User:            $($config.User)

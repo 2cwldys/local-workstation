@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="Workstation Local banner">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="Local Workstation banner">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#080E1A"/>
@@ -52,7 +52,7 @@
   </g>
 
   <!-- wordmark -->
-  <text x="250" y="242" font-family="Segoe UI, Arial, sans-serif" font-size="62" font-weight="700" fill="#F8FAFC" letter-spacing="-1.5">Workstation Local</text>
+  <text x="250" y="242" font-family="Segoe UI, Arial, sans-serif" font-size="62" font-weight="700" fill="#F8FAFC" letter-spacing="-1.5">Local Workstation</text>
   <text x="252" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="27" fill="#CBD5E1">A private agent workspace</text>
   <text x="252" y="336" font-family="Segoe UI, Arial, sans-serif" font-size="27" fill="#CBD5E1">on your own LAN.</text>
 
@@ -82,7 +82,7 @@
       <text x="876" y="264" fill="#5EEAD4">[ok] sshd running</text>
       <text x="876" y="298" fill="#5EEAD4">[ok] firewall: local subnet</text>
       <text x="876" y="332" fill="#5EEAD4">[ok] aiagent ready</text>
-      <text x="876" y="390" fill="#E2E8F0">PS&gt; ssh workstation-local</text>
+      <text x="876" y="390" fill="#E2E8F0">PS&gt; ssh local-workstation</text>
       <text x="876" y="424" fill="#93C5FD">aiagent@host C:\...&gt;</text>
       <rect x="1064" y="412" width="10" height="17" fill="#93C5FD" opacity="0.7"/>
     </g>

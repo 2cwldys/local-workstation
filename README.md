@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/logo.svg" width="120" alt="Workstation Local logo">
+  <img src="assets/logo.svg" width="120" alt="Local Workstation logo">
 </p>
 
-<h1 align="center">Workstation Local</h1>
+<h1 align="center">Local Workstation</h1>
 
 <p align="center">
   <strong>Turn an older Windows PC into a private agent workstation on your LAN.</strong><br>
@@ -17,7 +17,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2DD4BF?style=flat-square"></a>
 </p>
 
-![Workstation Local banner](assets/banner.png)
+![Local Workstation banner](assets/banner.png)
 
 > **Local use only.** This project is for a trusted home or office LAN. It is
 > not a remote-access service and must not be exposed to the internet. The
@@ -26,7 +26,7 @@
 
 ## What it is
 
-Workstation Local turns an older Windows PC into a private shell and file
+Local Workstation turns an older Windows PC into a private shell and file
 workspace for a newer computer on the same LAN. The **host** runs OpenSSH
 Server and a dedicated standard account. The **client** connects with its own
 private key. The host must be Windows; the client can be Windows or Linux.
@@ -51,7 +51,7 @@ Use it to:
 | Windows or Linux clients | A graphical desktop or RDP replacement |
 | One or a few key-only clients | A multi-tenant server or cloud relay |
 
-![How Workstation Local works](assets/how-it-works.png)
+![How Local Workstation works](assets/how-it-works.png)
 
 ## Quick start
 
@@ -67,7 +67,7 @@ flow takes about five minutes plus one file handoff.
    `aiagent`, and allows TCP 22 from `LocalSubnet` only.
 3. Double-click **`Host\4-Show-Host-Info.cmd`** and note the **Primary IPv4**
    address. It also writes `HOST-INFO.txt` to
-   `Desktop\Workstation-Local-Exchange` (or a timestamped variant if antivirus
+   `Desktop\Local-Workstation-Exchange` (or a timestamped variant if antivirus
    blocks the normal name).
 
 ### 2. Set up a Windows client
@@ -76,7 +76,7 @@ flow takes about five minutes plus one file handoff.
 2. Double-click **`Client\1-Setup-Client.cmd`**, enter the host address, and
    let it create this PC's SSH key. The key is generated locally.
 3. It writes **`PAIR-REQUEST.txt`** to
-   `Desktop\Workstation-Local-Exchange`. If a previous request is locked by
+   `Desktop\Local-Workstation-Exchange`. If a previous request is locked by
    antivirus, it writes a timestamped `PAIR-REQUEST-<time>.txt` instead. Move
    the newest file to the host.
 4. On the host, double-click **`Host\2-Pair-Client.cmd`** and select the file.
@@ -97,7 +97,7 @@ chmod +x Client/unix/*.sh
 ```
 
 `setup.sh` generates the key, writes the SSH alias, and creates
-`~/Workstation-Local-Exchange/PAIR-REQUEST.txt`. Copy that file to the host,
+`~/Local-Workstation-Exchange/PAIR-REQUEST.txt`. Copy that file to the host,
 pair it with `Host\2-Pair-Client.cmd`, then run:
 
 ```bash
@@ -138,9 +138,9 @@ Linux client writes the same block to `~/.ssh/config`. Normal OpenSSH tools
 work too:
 
 ```powershell
-ssh workstation-local "hostname; whoami"
-scp .\report.txt workstation-local:C:/Users/aiagent/workspace/
-scp workstation-local:C:/Users/aiagent/workspace/report.txt .\
+ssh local-workstation "hostname; whoami"
+scp .\report.txt local-workstation:C:/Users/aiagent/workspace/
+scp local-workstation:C:/Users/aiagent/workspace/report.txt .\
 ```
 
 On Linux, use `Client/unix/connect.sh` for the menu, or the same `ssh` and
@@ -148,7 +148,7 @@ On Linux, use `Client/unix/connect.sh` for the menu, or the same `ssh` and
 
 ## Security at a glance
 
-![Workstation Local security model](assets/security-model.png)
+![Local Workstation security model](assets/security-model.png)
 
 - **Standard user:** `aiagent` is not an administrator. It cannot change
   services, firewall rules, or installed software.
@@ -183,10 +183,10 @@ expose TCP 22 to the internet.
 
 1. **Host setup** installs OpenSSH Server, sets it to start automatically,
    creates `aiagent`, gives it a workspace and logs folder, adds the
-   `Workstation Local SSH` firewall rule for `LocalSubnet`, and writes host
+   `Local Workstation SSH` firewall rule for `LocalSubnet`, and writes host
    information to the desktop exchange folder.
 2. **Client setup** (Windows or Linux) creates an Ed25519 key, writes the
-   `workstation-local` SSH alias, and produces a pairing request containing
+   `local-workstation` SSH alias, and produces a pairing request containing
    only the public key.
 3. **Pairing** appends that public key to
    `C:\Users\aiagent\.ssh\authorized_keys`. The host accepts a request file or
@@ -202,7 +202,7 @@ sequence diagram.
 ## Repository layout
 
 ```text
-Workstation-Local/
+Local-Workstation/
   Host/
     1-Setup-Host.cmd          install and configure the host
     2-Pair-Client.cmd         authorize a client public key
@@ -278,9 +278,9 @@ See [`docs/security.md`](docs/security.md#revoking-a-client).
 **My antivirus blocks the pairing file.**
 On Windows, the client writes a fresh timestamped file when it cannot
 overwrite the old one. If every write is blocked, allow
-`Desktop\Workstation-Local-Exchange` in your antivirus, or run the setup from a
+`Desktop\Local-Workstation-Exchange` in your antivirus, or run the setup from a
 folder it allows. On Linux, the request is written to
-`~/Workstation-Local-Exchange`. The pairing file contains only a public key.
+`~/Local-Workstation-Exchange`. The pairing file contains only a public key.
 
 **Can I change the username, port, or workspace?**
 Yes, but it means editing both kits consistently. See

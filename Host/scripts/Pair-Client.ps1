@@ -10,7 +10,7 @@ if (-not (Test-IsAdmin)) { Restart-Elevated -ScriptPath $PSCommandPath -Paramete
 
 Write-Host ''
 Write-Host '============================================================' -ForegroundColor Cyan
-Write-Host ' Workstation Local - pair a client' -ForegroundColor Cyan
+Write-Host ' Local Workstation - pair a client' -ForegroundColor Cyan
 Write-Host '============================================================' -ForegroundColor Cyan
 
 if (-not $RequestFile -and -not $PublicKey) {
